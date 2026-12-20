@@ -1,0 +1,8 @@
+# 可选依赖：仅在使用以下功能时需要
+#   - MeQLab 后端（--backend meqlab，MCP/SSE）
+#   - 本地 MCP 后端（--backend hspice-mcp，stdio）
+#   - tools/instance_guard.py 的 2010 实例直连探测
+# 安装：python -m venv .venv && .venv/Scripts/pip install -r requirements-optional.txt
+mcp==1.30.0
+grpcio==1.85.1
+protobuf==7.36.2

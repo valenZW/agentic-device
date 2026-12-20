@@ -1,0 +1,45 @@
+# 环境与凭据（严禁提交）
+.env
+.env.*
+!.env.example
+**/llm.env
+agent/llm.env
+*.key
+*.pem
+**/id_*_ed25519
+**/id_rsa
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 运行产物
+records/*.jsonl
+!records/.gitkeep
+logs/
+*.log
+!docs/*.md
+checkpoints/
+!modules/checkpoints/.gitkeep
+snapshots/
+output*/
+
+# 本地数据（赛题/客户数据不公开）
+data/
+*.pms
+!demo/data/
+!demo/data/*.pms
+!docs/DATA-FORMAT.md
+
+# 编辑器与系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

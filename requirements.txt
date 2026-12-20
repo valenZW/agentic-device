@@ -1,0 +1,26 @@
+# AgenticGaN 直接运行依赖
+# 开发与验证环境：Python 3.12.4（Windows 11 / git bash）
+# 安装：python -m venv .venv && .venv/Scripts/python.exe -m pip install -r requirements.txt
+#
+# 说明：
+#   - 只列 Agent 主流程与随包工具直接 import 的包；完整冻结清单见 requirements-lock.txt。
+#   - 主流程默认使用本地 HSPICE 后端（进程内，不依赖 mcp 包）。
+#     `mcp` 仅在两个可选后端时才需要：MeQLab（MCP/SSE）与 --backend hspice-mcp（stdio）。
+#   - grpcio/protobuf 是可选的：仅 `tools/instance_guard.py` 的 2010 实例直连探测
+#     使用；未安装时该探测自动跳过，不影响主流程。
+
+# ── Agent 运行时（LangGraph + LLM + MCP）──
+langgraph==1.2.14
+langgraph-checkpoint==4.2.0
+langchain-core==1.6.7
+langchain-anthropic==1.7.5
+anthropic==1.12.1
+
+# 可选依赖（MeQLab / hspice-mcp / instance_guard）见 requirements-optional.txt
+
+# 备注：以下为上述包的传递依赖，通常由 pip 自动解析；
+# 如需完全复现开发环境，请使用 requirements-lock.txt：
+#   pydantic==2.13.5, httpx==0.28.1, anyio==4.15.1, certifi==2026.7.22,
+#   urllib3==2.8.0, typing_extensions==4.16.0, PyYAML==6.0.3, jsonschema==4.26.0,
+#   langsmith==0.14.4, orjson==3.13.0, requests==2.34.2, uvicorn==0.54.0,
+#   starlette==1.8.0, sse-starlette==3.5.0, websockets==16.1.1 等。

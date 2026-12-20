@@ -1,0 +1,693 @@
+{
+ "model": "ASM-HEMT",
+ "version": "101.0.0",
+ "note": "本文件只描述「参数需要什么数据」「官方参考顺序」。不是判据，也不代表当前数据只能调这些；agent 应基于实际数据画像决定。",
+ "data_needs": {
+  "geometry": [
+   "device_metadata"
+  ],
+  "dc_iv": [
+   "iv_output",
+   "iv_transfer"
+  ],
+  "cv": [
+   "cv"
+  ],
+  "pulse": [
+   "pulse_iv"
+  ],
+  "rf": [
+   "sparam"
+  ],
+  "ig": [
+   "gate_current"
+  ],
+  "noise": [
+   "noise"
+  ],
+  "temperature": [
+   "multiple_temperatures"
+  ],
+  "numeric": []
+ },
+ "families": {
+  "geometry": {
+   "label": "实例（几何/版图）",
+   "required_data": [
+    "device_metadata"
+   ],
+   "groups": [
+    "basic_temp",
+    "instance"
+   ],
+   "params": [
+    "dfp1",
+    "dfp2",
+    "dfp3",
+    "dfp4",
+    "epsilon",
+    "l",
+    "lfp1",
+    "lfp2",
+    "lfp3",
+    "lfp4",
+    "nf",
+    "ngcon",
+    "tbar",
+    "w"
+   ],
+   "count": 14
+  },
+  "dc_iv": {
+   "label": "核心沟道",
+   "required_data": [
+    "iv_output",
+    "iv_transfer"
+   ],
+   "groups": [
+    "access_resistance",
+    "core_channel",
+    "self_heating"
+   ],
+   "params": [
+    "cdscd",
+    "cth0",
+    "delta",
+    "eta0",
+    "gamma0i",
+    "gamma1i",
+    "imin",
+    "k0accd",
+    "k0accs",
+    "lambda",
+    "ldg",
+    "lsg",
+    "mexpaccd",
+    "mexpaccs",
+    "nfactor",
+    "ns0accd",
+    "ns0accs",
+    "rdc",
+    "rdsmod",
+    "rsc",
+    "rth0",
+    "shmod",
+    "thesat",
+    "u0",
+    "u0accd",
+    "u0accs",
+    "ua",
+    "ub",
+    "vdscale",
+    "voff",
+    "vsat",
+    "vsataccs"
+   ],
+   "count": 32
+  },
+  "ig": {
+   "label": "栅极/漏电",
+   "required_data": [
+    "gate_current"
+   ],
+   "groups": [
+    "gate_leakage"
+   ],
+   "params": [
+    "gatemod",
+    "igddio",
+    "igsdio",
+    "njgd",
+    "njgs"
+   ],
+   "count": 5
+  },
+  "pulse": {
+   "label": "陷阱",
+   "required_data": [
+    "pulse_iv"
+   ],
+   "groups": [
+    "trap"
+   ],
+   "params": [
+    "a1",
+    "atrapeta0",
+    "atraprd",
+    "atraprs",
+    "atrapvoff",
+    "btrapeta0",
+    "btraprd",
+    "btraprs",
+    "btrapvoff",
+    "cdlag",
+    "cdscdtr",
+    "ctrap1",
+    "ctrap2",
+    "ctrap3",
+    "deltax",
+    "eta0tr",
+    "idio",
+    "rdlag",
+    "rontr1",
+    "rontr2",
+    "rontr3",
+    "rtrap1",
+    "rtrap2",
+    "rtrap3",
+    "trapmod",
+    "vatrap",
+    "vdlr1",
+    "vdlr2",
+    "vofftr",
+    "vtb",
+    "wd"
+   ],
+   "count": 31
+  },
+  "rf": {
+   "label": "栅电阻",
+   "required_data": [
+    "sparam"
+   ],
+   "groups": [
+    "gate_resistance"
+   ],
+   "params": [
+    "rgatemod",
+    "rshg",
+    "xgw"
+   ],
+   "count": 3
+  },
+  "noise": {
+   "label": "噪声",
+   "required_data": [
+    "noise"
+   ],
+   "groups": [
+    "noise"
+   ],
+   "params": [
+    "ef",
+    "fnmod",
+    "noia",
+    "noib",
+    "noic",
+    "tnmod",
+    "tnsc"
+   ],
+   "count": 7
+  },
+  "numeric": {
+   "label": "收敛/数值",
+   "required_data": [],
+   "groups": [
+    "numeric"
+   ],
+   "params": [
+    "gdsmin"
+   ],
+   "count": 1
+  },
+  "cv": {
+   "label": "场板 FP1–FP4",
+   "required_data": [
+    "cv"
+   ],
+   "groups": [
+    "capacitance",
+    "field_plate"
+   ],
+   "params": [
+    "adosfp1",
+    "adosfp2",
+    "adosfp3",
+    "adosfp4",
+    "adosi",
+    "aj",
+    "bdosfp1",
+    "bdosfp2",
+    "bdosfp3",
+    "bdosfp4",
+    "bdosi",
+    "cbdo",
+    "cbgo",
+    "cbso",
+    "cdscdfp1",
+    "cdscdfp2",
+    "cdscdfp3",
+    "cdscdfp4",
+    "cdso",
+    "cfd",
+    "cfg",
+    "cfgd",
+    "cfgd0",
+    "cfgdsm",
+    "cfp1scale",
+    "cfp2scale",
+    "cfp3scale",
+    "cfp4scale",
+    "cgdl",
+    "cgdo",
+    "cgso",
+    "cj0",
+    "csubscale1",
+    "csubscale2",
+    "csubscale3",
+    "csubscale4",
+    "csubscalei",
+    "dj",
+    "eta0fp1",
+    "eta0fp2",
+    "eta0fp3",
+    "eta0fp4",
+    "fp1mod",
+    "fp2mod",
+    "fp3mod",
+    "fp4mod",
+    "gamma0fp1",
+    "gamma0fp2",
+    "gamma0fp3",
+    "gamma0fp4",
+    "gamma1fp1",
+    "gamma1fp2",
+    "gamma1fp3",
+    "gamma1fp4",
+    "iminfp1",
+    "iminfp2",
+    "iminfp3",
+    "iminfp4",
+    "mz",
+    "nfactorfp1",
+    "nfactorfp2",
+    "nfactorfp3",
+    "nfactorfp4",
+    "qm0fp1",
+    "qm0fp2",
+    "qm0fp3",
+    "qm0fp4",
+    "qm0i",
+    "u0fp1",
+    "u0fp2",
+    "u0fp3",
+    "u0fp4",
+    "vbi",
+    "vdsatcv",
+    "vdscalefp1",
+    "vdscalefp2",
+    "vdscalefp3",
+    "vdscalefp4",
+    "vofffp1",
+    "vofffp2",
+    "vofffp3",
+    "vofffp4",
+    "vsatfp1",
+    "vsatfp2",
+    "vsatfp3",
+    "vsatfp4"
+   ],
+   "count": 86
+  },
+  "temperature": {
+   "label": "temperature",
+   "required_data": [
+    "multiple_temperatures"
+   ],
+   "groups": [],
+   "params": [
+    "at",
+    "ats",
+    "kns0",
+    "krdc",
+    "krsc",
+    "kt1",
+    "ktcfg",
+    "ktcfgd",
+    "ktfp1",
+    "ktfp2",
+    "ktfp3",
+    "ktfp4",
+    "ktgd",
+    "ktgs",
+    "ktvbi",
+    "talpha",
+    "tnom",
+    "ute",
+    "uted",
+    "utes"
+   ],
+   "count": 20
+  }
+ },
+ "stages": [
+  {
+   "step": 0,
+   "name": "geometry",
+   "label": "设定几何/物理量",
+   "data": "device_metadata",
+   "method": "设定",
+   "params": [
+    "l",
+    "w",
+    "nf",
+    "ngcon",
+    "dfp1",
+    "lfp1",
+    "dfp2",
+    "lfp2",
+    "dfp3",
+    "lfp3",
+    "dfp4",
+    "lfp4",
+    "tnom",
+    "tbar",
+    "epsilon"
+   ],
+   "note": "非拟合量；器件尺寸通常不公开，只能估或当自由参数"
+  },
+  {
+   "step": 1,
+   "name": "threshold",
+   "label": "阈值（线性 Vd，线性坐标）",
+   "data": "iv_transfer@vds=0.05~0.1",
+   "method": "辨识给初值 + 微调",
+   "params": [
+    "voff",
+    "nfactor"
+   ],
+   "source": "手册 §5.1 ②"
+  },
+  {
+   "step": 2,
+   "name": "subthreshold_vd",
+   "label": "亚阈斜率随 Vd 退化",
+   "data": "iv_transfer@high_vds, log scale",
+   "method": "拟合",
+   "params": [
+    "cdscd"
+   ],
+   "source": "手册 §5.1 ②"
+  },
+  {
+   "step": 3,
+   "name": "dibl",
+   "label": "DIBL",
+   "data": "iv_transfer@high_vds, sub-threshold",
+   "method": "辨识或拟合",
+   "params": [
+    "eta0",
+    "vdscale"
+   ],
+   "source": "手册 §5.1 ④"
+  },
+  {
+   "step": 4,
+   "name": "mobility",
+   "label": "迁移率与垂直场退化",
+   "data": "iv_transfer@low_vds, linear scale",
+   "method": "拟合",
+   "params": [
+    "u0",
+    "ua",
+    "ub"
+   ],
+   "source": "手册 §5.1 ③"
+  },
+  {
+   "step": 5,
+   "name": "access",
+   "label": "接入区电阻",
+   "data": "iv_output 线性区 + 膝点",
+   "method": "拟合",
+   "params": [
+    "rsc",
+    "rdc",
+    "ns0accs",
+    "ns0accd",
+    "mexpaccs",
+    "mexpaccd"
+   ],
+   "source": "手册 §5.1 ⑤ 注"
+  },
+  {
+   "step": 6,
+   "name": "velocity",
+   "label": "速度饱和与输出电导",
+   "data": "iv_transfer@high_vds 线性坐标",
+   "method": "拟合",
+   "params": [
+    "vsat",
+    "lambda",
+    "thesat",
+    "u0accs",
+    "u0accd"
+   ],
+   "source": "手册 §5.1 ⑤"
+  },
+  {
+   "step": 7,
+   "name": "self_heating",
+   "label": "自热",
+   "data": "iv_output 高电流高 Vd 的回落段",
+   "method": "拟合",
+   "params": [
+    "shmod",
+    "rth0",
+    "cth0"
+   ],
+   "source": "手册 §5.1 ⑤ 注"
+  },
+  {
+   "step": 8,
+   "name": "trapping",
+   "label": "陷阱",
+   "data": "pulse_iv（双脉冲）",
+   "method": "拟合",
+   "params": [
+    "trapmod",
+    "cdlag",
+    "rdlag",
+    "idio",
+    "atrapvoff",
+    "btrapvoff",
+    "atrapeta0",
+    "btrapeta0",
+    "atraprs",
+    "btraprs",
+    "atraprd",
+    "btraprd",
+    "rtrap1",
+    "rtrap2",
+    "ctrap1",
+    "ctrap2",
+    "a1",
+    "vofftr",
+    "cdscdtr",
+    "eta0tr",
+    "rontr1",
+    "rontr2",
+    "rontr3",
+    "rtrap3",
+    "ctrap3",
+    "vatrap",
+    "wd",
+    "vdlr1",
+    "vdlr2",
+    "talpha",
+    "vtb",
+    "deltax"
+   ],
+   "source": "手册 §3.12"
+  },
+  {
+   "step": 8,
+   "name": "capacitance",
+   "label": "本征电容",
+   "data": "cv（Cgs/Cgd/Cds vs 偏置）",
+   "method": "调幅度 + 拟合",
+   "params": [
+    "cgso",
+    "cgdo",
+    "cdso",
+    "cgdl",
+    "cj0",
+    "aj",
+    "dj",
+    "adosi",
+    "bdosi",
+    "vdsatcv"
+   ],
+   "source": "手册 §5.1 ⑧"
+  },
+  {
+   "step": 8,
+   "name": "field_plate",
+   "label": "场板",
+   "data": "cv（场板影响电容）",
+   "method": "拟合",
+   "params": [
+    "fp1mod",
+    "fp2mod",
+    "fp3mod",
+    "fp4mod",
+    "iminfp1",
+    "vofffp1",
+    "dfp1",
+    "lfp1",
+    "ktfp1",
+    "u0fp1",
+    "vsatfp1",
+    "nfactorfp1",
+    "cdscdfp1",
+    "eta0fp1",
+    "vdscalefp1",
+    "gamma0fp1",
+    "gamma1fp1",
+    "iminfp2",
+    "vofffp2",
+    "dfp2",
+    "lfp2",
+    "ktfp2",
+    "u0fp2",
+    "vsatfp2",
+    "nfactorfp2",
+    "cdscdfp2",
+    "eta0fp2",
+    "vdscalefp2",
+    "gamma0fp2",
+    "gamma1fp2",
+    "iminfp3",
+    "vofffp3",
+    "dfp3",
+    "lfp3",
+    "ktfp3",
+    "u0fp3",
+    "vsatfp3",
+    "nfactorfp3",
+    "cdscdfp3",
+    "eta0fp3",
+    "vdscalefp3",
+    "gamma0fp3",
+    "gamma1fp3",
+    "iminfp4",
+    "vofffp4",
+    "dfp4",
+    "lfp4",
+    "ktfp4",
+    "u0fp4",
+    "vsatfp4",
+    "nfactorfp4",
+    "cdscdfp4",
+    "eta0fp4",
+    "vdscalefp4",
+    "gamma0fp4",
+    "gamma1fp4",
+    "adosfp1",
+    "bdosfp1",
+    "qm0fp1",
+    "adosfp2",
+    "bdosfp2",
+    "qm0fp2",
+    "adosfp3",
+    "bdosfp3",
+    "qm0fp3",
+    "adosfp4",
+    "bdosfp4",
+    "qm0fp4",
+    "cfp1scale",
+    "cfp2scale",
+    "cfp3scale",
+    "cfp4scale"
+   ],
+   "source": "手册 §3.14"
+  },
+  {
+   "step": 9,
+   "name": "gate_current",
+   "label": "栅电流",
+   "data": "ig（Igs/Igd vs Vgs/Vgd）",
+   "method": "拟合",
+   "params": [
+    "gatemod",
+    "njgs",
+    "njgd",
+    "igsdio",
+    "igddio",
+    "ktgs",
+    "ktgd"
+   ],
+   "source": "TED24"
+  },
+  {
+   "step": 10,
+   "name": "rf_small_signal",
+   "label": "RF 小信号",
+   "data": "sparam",
+   "method": "解析 + 拟合",
+   "params": [
+    "rgatemod",
+    "xgw",
+    "rshg",
+    "cgso",
+    "cgdo",
+    "cgdl",
+    "vdsatcv"
+   ],
+   "source": "手册 §5.1 ⑧ / ch10-ch11"
+  },
+  {
+   "step": "temp",
+   "name": "temperature",
+   "label": "温度系数",
+   "data": "multiple_temperatures",
+   "method": "线性拟合",
+   "params": [
+    "at",
+    "ats",
+    "kns0",
+    "krdc",
+    "krsc",
+    "kt1",
+    "ktcfg",
+    "ktcfgd",
+    "ktfp1",
+    "ktfp2",
+    "ktfp3",
+    "ktfp4",
+    "ktgd",
+    "ktgs",
+    "kts",
+    "ktvbi",
+    "talpha",
+    "tnom",
+    "ute",
+    "uted",
+    "utes"
+   ],
+   "source": "JEDS23"
+  },
+  {
+   "step": "fine",
+   "name": "fine_tune",
+   "label": "精调 Id-Vd",
+   "data": "iv_output",
+   "method": "微调",
+   "params": [],
+   "source": "手册 §5.1 ⑥"
+  }
+ ],
+ "switch_dependencies": {
+  "shmod": "self_heating",
+  "rdsmod": "access_resistance",
+  "trapmod": "trap",
+  "gatemod": "gate_leakage",
+  "rgatemod": "gate_resistance",
+  "fnmod": "noise_first",
+  "tnmod": "noise_thermal",
+  "fp1mod": "field_plate_1",
+  "fp2mod": "field_plate_2",
+  "fp3mod": "field_plate_3",
+  "fp4mod": "field_plate_4"
+ }
+}

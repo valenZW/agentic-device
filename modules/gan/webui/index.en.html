@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AgenticDevice-GaN Console</title>
+<style>
+:root{
+  --bg:#0b1220;--panel:#111c2e;--panel2:#16233a;--line:#243349;
+  --txt:#dbe5f1;--dim:#7d92ad;--blue:#3b82f6;--cyan:#22d3ee;
+  --amber:#f59e0b;--red:#ef4444;--green:#10b981;--purple:#a78bfa;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);height:100vh;display:flex;flex-direction:column;
+  font-family:"Cascadia Code",Consolas,"Microsoft YaHei",monospace;font-size:13px}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;
+  background:var(--panel);border-bottom:1px solid var(--line);flex-shrink:0}
+h1{font-size:15px;font-weight:600;letter-spacing:.5px}
+h1 span{color:var(--cyan)}
+.pill{padding:2px 10px;border-radius:20px;font-size:11px;border:1px solid var(--line);color:var(--dim)}
+.pill.on{background:rgba(16,185,129,.15);color:#6ee7b7;border-color:rgba(16,185,129,.5)}
+.pill.off{background:rgba(100,116,139,.15)}
+.spacer{flex:1}
+input,select,button{font-family:inherit;font-size:12px;background:var(--panel2);
+  color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:5px 10px}
+button{cursor:pointer}
+button:hover{border-color:var(--blue)}
+button.primary{background:rgba(59,130,246,.2);border-color:rgba(59,130,246,.6);color:#93c5fd}
+button.danger{background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.5);color:#fca5a5}
+button:disabled{opacity:.4;cursor:not-allowed}
+
+main{flex:1;display:flex;min-height:0}
+/* 左侧：顶部横幅 + 三栏；右侧 aside 固定 */
+.left{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+#latest{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#132238;
+  border-bottom:1px solid var(--line);font-size:12.5px;color:#cfe0f5;flex-shrink:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#latest .tag{background:rgba(34,211,238,.15);color:var(--cyan);border:1px solid rgba(34,211,238,.45);
+  border-radius:4px;padding:1px 7px;font-size:11px;flex-shrink:0}
+#latest-text{overflow:hidden;text-overflow:ellipsis}
+.cols{flex:1;display:flex;min-width:0;min-height:0}
+.col{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--line)}
+.col.c-node,.col.c-think,.col.c-out{flex:1 1 0}
+.col h2{font-size:11px;color:var(--dim);padding:6px 12px;background:var(--panel);
+  border-bottom:1px solid var(--line);letter-spacing:.5px;flex-shrink:0;
+  display:flex;justify-content:space-between;text-transform:none}
+.col h2 i{font-style:normal;color:#3f5470}
+.col .body{flex:1;min-height:0;overflow:auto;overflow-anchor:none;padding:8px 12px;line-height:1.55;
+  white-space:pre-wrap;word-break:break-word}
+.ln{display:block}
+.ln .ts{color:#3f5470;margin-right:8px;font-size:11px}
+.ln.node{color:#93c5fd;font-weight:600;margin-top:6px}
+.hb{color:#64748b;font-size:11.5px;padding:4px 8px;font-style:italic}
+.ln.think{color:#c4b5fd;font-style:italic;padding-left:14px;border-left:2px solid #6d4fa8}
+.ln.out{color:#fbcfe8;padding-left:14px;border-left:2px solid #9d4a7a}
+.ln.combo{color:#fcd34d;padding-left:14px}
+.ln.mcp{color:#5f7f9f;padding-left:14px}
+.ln.good{color:#6ee7b7}
+.ln.warn{color:#fcd34d}
+.ln.bad{color:#fca5a5}
+.ln.llm{color:#f9a8d4}
+.ln.start{color:#22d3ee;font-weight:700;border-top:1px solid #1e3a5f;margin-top:8px;padding-top:6px}
+.ln.exit{color:#22d3ee;font-weight:700}
+
+#side{width:340px;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;
+  background:var(--panel);flex-shrink:0}
+#side h2{font-size:12px;color:var(--dim);padding:8px 14px;border-bottom:1px solid var(--line);
+  letter-spacing:.5px;text-transform:uppercase}
+#stats{padding:10px 14px;border-bottom:1px solid var(--line)}
+.kv{display:flex;justify-content:space-between;padding:3px 0;font-size:12px}
+.kv b{color:#fff;font-weight:600}
+#statebox{flex:1;min-height:0;overflow:auto;padding:8px 14px;font-size:11.5px;color:#9fb3c8}
+#statebox pre{white-space:pre-wrap;word-break:break-all}
+.bar{display:flex;gap:6px;padding:8px 14px;border-top:1px solid var(--line)}
+footer{padding:6px 14px;border-top:1px solid var(--line);color:#3f5470;font-size:11px;
+  display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>AgenticDevice-GaN <span>Console</span></h1>
+  <span class="pill off" id="status">Idle</span>
+  <span class="pill" id="timer">0.0s</span>
+  <span class="spacer"></span>
+  <input id="project" value="run" size="12" placeholder="project">
+  <input id="data" value="" size="34" placeholder="data path (.pms)">
+  <label style="color:var(--dim);font-size:12px;display:flex;align-items:center;gap:4px">
+    <input id="card" value="" size="30" placeholder="model card .lib (empty = default)">
+    <input type="checkbox" id="dry"> dry
+  </label>
+  <label style="color:var(--dim);font-size:12px;display:flex;align-items:center;gap:4px">
+    <input type="checkbox" id="follow"> follow
+  </label>
+  <button class="primary" id="btnRun">▶ Run</button>
+  <button class="danger" id="btnStop" disabled>■ Stop</button>
+  <button id="btnPause" title="Pause at the next safe checkpoint (live/state saved; resumable)">⏸ Pause</button>
+  <button id="btnStopBest" title="Restore best params and go straight to QA/delivery">⏹ Stop &amp; deliver best</button>
+  <button id="btnFollowLog" title="Tail the latest _run_*.log (externally started agent)">📄 Follow CLI log</button>
+</header>
+
+<main>
+  <div class="left">
+    <div id="latest"><span class="tag">Latest</span><span id="latest-text">Waiting for a run…</span></div>
+    <div id="hb" class="hb" style="display:none"></div>
+    <div class="cols">
+      <section class="col c-node">
+        <h2>Nodes <i id="n-node">0</i></h2>
+        <div class="body" id="log-node"></div>
+      </section>
+      <section class="col c-think">
+        <h2>Thinking <i id="n-think">0</i></h2>
+        <div class="body" id="log-think"></div>
+      </section>
+      <section class="col c-out">
+        <h2>Output <i id="n-out">0</i></h2>
+        <div class="body" id="log-out"></div>
+      </section>
+    </div>
+  </div>
+  <aside id="side">
+    <h2>Status</h2>
+    <div id="stats">
+      <div class="kv"><span>Stage</span><b id="s-stage">—</b></div>
+      <div class="kv" title="Search stage = (RMS+MAX)/2 (free blend); candidates with blend error <= 0.15 switch to official RMS (per-page RMSE/max|y_data| average)"><span>Error (search=blend / cand=RMS)</span><b id="s-err">—</b></div>
+      <div class="kv" title="Per-domain (iv/cv/s/pulse) average page error; cross-domain checks compare against baseline"><span>Domain err</span><b id="s-dom" style="font-size:11px">—</b></div>
+      <div class="kv" title="Page guard: number of pages whose error exceeds the domain baseline x 1.10"><span>Page guard</span><b id="s-guard">—</b></div>
+      <div class="kv"><span>Best</span><b id="s-best">—</b></div>
+      <div class="kv" title="Average QA-report RMS% (official Curve_RMSE_normalized)"><span>Official RMSE (QA)</span><b id="s-rmse">—</b></div>
+      <div class="kv" title="Python-side log error (RMSE/log-maxY, worst curve)"><span>Log error</span><b id="s-logerr">—</b></div>
+      <div class="kv"><span>QA</span><b id="s-qa">—</b></div>
+      <div class="kv"><span>Convergence</span><b id="s-conv">—</b></div>
+      <div class="kv"><span>Effect switches</span><b id="s-switch" style="font-size:11px">—</b></div>
+      <h2 style="border-top:1px solid var(--line)">LLM-defined features (model / data)</h2>
+      <div id="shape-metrics"></div>
+    </div>
+    <h2>Snapshot</h2>
+    <div id="statebox"><pre id="statetext">(none)</pre></div>
+    <div class="bar">
+      <button id="btnState">Refresh snapshot</button>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <span id="conn">Disconnected</span>
+  <span>http://127.0.0.1:8090</span>
+</footer>
+
+<script>
+// 三栏：节点时间线 / LLM 思考 / LLM 输出
+const PANES = {
+  node : {el: document.getElementById('log-node'),  cnt: document.getElementById('n-node')},
+  think: {el: document.getElementById('log-think'), cnt: document.getElementById('n-think')},
+  out  : {el: document.getElementById('log-out'),   cnt: document.getElementById('n-out')},
+};
+const MAXLINES = 50000;
+const atBottom = new WeakMap();
+
+function now(){const d=new Date();return d.toTimeString().slice(0,8);}
+
+function classify(line, type){
+  if(type==='mcp')   return 'mcp';
+  if(type==='node')  return 'node';
+  if(type==='think') return 'think';
+  if(type==='out')   return 'out';
+  if(line.includes('[combo]')||line.includes('接受组合')) return 'combo';
+  if(line.includes('[MCP]'))       return 'mcp';
+  if(line.startsWith('@@START@@')) return 'start';
+  if(line.startsWith('@@EXIT@@'))  return 'exit';
+  if(line.startsWith('@@STOP@@'))  return 'warn';
+  if(line.includes('✅')||line.includes('★')) return 'good';
+  if(line.includes('❌')||line.includes('⛔')||line.includes('⚠️')) return 'bad';
+  if(line.includes('⚠'))           return 'warn';
+  return '';
+}
+
+function append(type, line){
+  // 多进程同写日志会留下 NUL 空洞；过滤掉，纯 NUL/空白行直接跳过
+  line = String(line == null ? '' : line).replace(/\u0000/g, '');
+  if(!line.trim()) return;
+  const p = type==='think' ? PANES.think : type==='out' ? PANES.out : PANES.node;
+  const div=document.createElement('div');
+  div.className='ln '+classify(line, type);
+  // 节点/思考/输出行显示本地时间；MCP 调用记录不带时间戳。
+  if(type!=='mcp'){
+    const ts=document.createElement('span');ts.className='ts';ts.textContent=now();
+    div.appendChild(ts);
+  }
+  let txt = line;
+  if(type==='ctrl' && line.startsWith('@@START@@')){
+    const mm = line.match(/--project\s+(\S+)/);
+    txt = '▶ Started ' + (mm ? mm[1] : 'agent');
+  }
+  if(type==='think')     txt = line.replace(/^\s*\[思考\]\s*/, '');
+  else if(type==='out')  txt = line.replace(/^\s*\[正文\]\s*/, '');
+  div.appendChild(document.createTextNode(txt));
+  p.el.appendChild(div);
+  while(p.el.childNodes.length>MAXLINES) p.el.removeChild(p.el.firstChild);
+  p.cnt.textContent = p.el.childNodes.length;
+  if(document.getElementById('follow').checked && atBottom.get(p.el)!==false)
+    p.el.scrollTop = p.el.scrollHeight;
+}
+
+// 每栏独立跟随：用户往上滚就暂停该栏，滚回底部自动恢复
+Object.values(PANES).forEach(p=>{
+  atBottom.set(p.el, true);
+  p.el.addEventListener('scroll', ()=>{
+    atBottom.set(p.el, p.el.scrollHeight - p.el.scrollTop - p.el.clientHeight < 40);
+  });
+});
+// 默认不跟随：日志从顶部向下生长；勾选跟随后再跳到各栏底部尾随
+document.getElementById('follow').addEventListener('change', e=>{
+  if(e.target.checked){
+    Object.values(PANES).forEach(p=>{
+      atBottom.set(p.el, true);
+      p.el.scrollTop = p.el.scrollHeight;
+    });
+  }
+});
+// 刷新/回退时浏览器可能恢复旧的 follow 勾选和列内滚动位置：
+// 强制默认不跟随并从顶部开始，避免看起来“从底部向上生长”。
+function resetViewToTop(){
+  const f=document.getElementById('follow');
+  if(f) f.checked=false;
+  Object.values(PANES).forEach(p=>{
+    p.el.scrollTop = 0;
+    atBottom.set(p.el, true);
+  });
+}
+resetViewToTop();
+window.addEventListener('pageshow', ()=>resetViewToTop());
+
+// ── SSE：服务端按 event 名分流，前端只负责落到对应栏 ──
+// r48：可重连的 SSE——服务端断连（Windows WinError 10053 等）后自动重建，
+// 指数退避（1s→2s→4s…上限 15s）；连接恢复后清空重试计数。
+let es = null, _sseRetry = 0;
+function connectSSE(){
+  if(es){ try{es.close();}catch(_){} }
+  es = new EventSource('/stream');
+  es.onopen = ()=>{_sseRetry=0; document.getElementById('conn').textContent='Connected';};
+  es.onerror = ()=>{
+    document.getElementById('conn').textContent='Disconnected, reconnecting…';
+    try{es.close();}catch(_){} 
+    const wait = Math.min(15000, 1000 * Math.pow(2, _sseRetry++));
+    setTimeout(connectSSE, wait);
+  };
+  ['node','think','out','mcp','log','ctrl','summary'].forEach(t=>
+    es.addEventListener(t, e=>onEvt(t, e)));
+}
+
+function setLatest(text){
+  const el = document.getElementById('latest-text');
+  if(el) el.textContent = text;
+}
+
+function clearPanes(){
+  Object.values(PANES).forEach(p=>{
+    while(p.el.firstChild) p.el.removeChild(p.el.firstChild);
+    p.cnt.textContent = '0';
+    atBottom.set(p.el, true);
+    p.el.scrollTop = 0;
+  });
+}
+
+function renderSwitches(o){
+  const el = document.getElementById('s-switch');
+  if (!el || !o) return;
+  const known = Object.entries(o).filter(([, v]) => v !== null && v !== undefined);
+  if (!known.length) {
+    el.textContent = 'not read back';
+    el.style.color = 'var(--dim)';
+    return;
+  }
+  const on = known.filter(([, v]) => Number(v) !== 0);
+  el.textContent = on.length ? on.map(([k, v]) => `${k}=${v}`).join(' ') : 'all off';
+  el.style.color = on.length ? '#fcd34d' : 'var(--dim)';
+}
+
+function onEvt(type, e){ lastEventAt = Date.now();
+  const line = e.data.replace(/\\n/g,'\n');
+  if(line.startsWith('@@RESET@@')){ clearPanes(); setLatest('Waiting for a run…'); return; 
+    const se=document.getElementById('s-switch'); if(se){ se.textContent='—'; se.style.color='var(--dim)'; }
+    return; }
+  // 摘要：更新顶部横幅（不进三栏，避免淹没）
+  if(type==='summary'){
+    setLatest(line.replace(/^\s*\[摘要\]\s*/, ''));
+    return;
+  }
+  append(type, line);
+  // 状态跟随节点：收到 node 事件立即更新，不等 5s 轮询
+  if(type==='node'){
+    const nm=line.match(/^\[(\w+)\s*\]/);
+    if(nm){
+      const st=document.getElementById('status');
+      st.textContent='Running · '+nm[1];
+      st.className='pill on';
+    }
+  }
+  if(type==='ctrl'){
+    if(line.startsWith('@@START@@')) setRunning(true);
+    if(line.startsWith('@@EXIT@@')||line.startsWith('@@STOP@@')){setRunning(false);refreshState();}
+  }
+  // 从日志里抓当前阶段（/state 快照里没有 stage 字段）
+  const m = line.match(/\[fit\s*\]\s*Phase 3 · stage (\d+)（(.+?)）/);
+  if (m) document.getElementById('s-stage').textContent = `stage ${m[1]} · ${m[2]}`;
+
+  // 开关：只显示打开的那些，全关则显示「全关」
+  // 兼容后端两种格式：「开关建议：{...}」和「开关（应用后回读）={...}」
+  const ms = line.match(/(?:开关建议|开关（应用后回读）|Switch suggestions|switch recommendations|switches \(readback after apply\))[：:=]\s*(\{[^}]*\})/i);
+  if (ms) {
+    try {
+      const o = JSON.parse(ms[1].replace(/\bNone\b/g, 'null').replace(/'/g, '"'));
+      renderSwitches(o);
+    } catch (_) { document.getElementById('s-switch').textContent = ms[1]; }
+  }
+  const mc = line.match(/收敛线[=：]\s*([\d.]+)/);
+  if (mc) document.getElementById('s-conv').textContent = (+mc[1] * 100).toFixed(2) + '%';
+}
+connectSSE();
+
+// ── 状态 ──
+let timerId=null, t0=0;
+let lastEventAt = Date.now();
+let gRunning = false;
+function hbTick(){
+  const hb = document.getElementById('hb');
+  if(!hb) return;
+  const idle = (Date.now() - lastEventAt) / 1000;
+  if(gRunning && idle >= 10){
+    hb.textContent = 'Thinking… ' + Math.round(idle) + 's';
+    hb.style.display = 'block';
+  } else {
+    hb.style.display = 'none';
+  }
+}
+setInterval(hbTick, 1000);
+
+function setRunning(on){
+  gRunning = !!on;
+  const st=document.getElementById('status');
+  st.textContent = on?'Running':'Idle';
+  st.className = 'pill '+(on?'on':'off');
+  document.getElementById('btnRun').disabled = on;
+  document.getElementById('btnStop').disabled = !on;
+  if(on){ t0=Date.now(); clearInterval(timerId);
+    timerId=setInterval(()=>{document.getElementById('timer').textContent=((Date.now()-t0)/1000).toFixed(1)+'s';},100);
+  } else { clearInterval(timerId); }
+}
+
+function renderFeatures(vals, base, defs){
+  const box=document.getElementById('shape-metrics');
+  const vmap=vals||{}, bmap=base||{};
+  const defmap={};
+  (defs||[]).forEach(f=>{ if(f&&f.name){ defmap[f.name]=f.where||''; } });
+  let keys=Object.keys(vmap);
+  Object.keys(defmap).forEach(k=>{ if(!keys.includes(k)) keys.push(k); });
+  if(!keys.length){ box.innerHTML='<div class="kv"><span>—</span><b>—</b></div>'; return; }
+  const fmt=x=>x===null||x===undefined?'—':(typeof x==='number'?x.toFixed(4):x);
+  box.innerHTML=keys.map(k=>{
+    const v=vmap[k], b=bmap[k];
+    const hasV=(v!==undefined&&v!==null);
+    const hasB=(b!==undefined&&b!==null);
+    const tip=defmap[k]?` title="${String(defmap[k]).replace(/"/g,'&quot;')}"`:'';
+    // r64：check 前 feature_values 为空，但有数据侧 feature_baseline 时
+    // 显示「— / 数据值」，不要整行显示「—」。
+    const valTxt = hasV
+      ? fmt(v)+' <small style="color:#3f5470">/ '+fmt(b)+'</small>'
+      : (hasB ? '— <small style="color:#3f5470">/ '+fmt(b)+'</small>' : '—');
+    return `<div class="kv"${tip}><span>${k}${defmap[k]?' *':''}</span><b>${valTxt}</b></div>`;
+  }).join('');
+}
+
+async function refreshState(){
+  try{
+    const r=await fetch('/state'); const d=await r.json();
+    const sh=d.shape||{};
+    document.getElementById('s-err').textContent = d.err!==undefined?(+d.err).toFixed(4):'—';
+    const de=d.domain_errors||{};
+    document.getElementById('s-dom').textContent = Object.keys(de).length
+      ? Object.entries(de).map(([k,v])=>`${k}=${(+v).toFixed(3)}`).join(' ') : '—';
+    const pg=d.page_guard_violations||[];
+    document.getElementById('s-guard').textContent = pg.length?String(pg.length):'pass';
+    document.getElementById('s-best').textContent = d.best_err!==undefined?(+d.best_err).toFixed(4):'—';
+    const rmse=d.qa_rmse_normalized;
+    document.getElementById('s-rmse').textContent =
+      (rmse!==undefined && rmse!==null)?(+rmse).toFixed(4):'—';
+    const lv=Object.values(d.log_per_page||{});
+    document.getElementById('s-logerr').textContent =
+      lv.length?Math.max(...lv).toFixed(3):'—';
+    document.getElementById('s-qa').textContent = d.qa_pass===true?'pass':(d.qa_pass===false?'fail':'—');
+    renderFeatures(d.feature_values, d.feature_baseline, (d.plan&&d.plan.features)||[]);
+    document.getElementById('statetext').textContent = JSON.stringify(d,null,1).slice(0,6000);
+  }catch(e){ document.getElementById('statetext').textContent='Read failed: '+e; }
+}
+
+document.getElementById('btnRun').onclick = async ()=>{
+  const body={project:document.getElementById('project').value.trim(),
+              data:document.getElementById('data').value.trim(),
+              model_card:document.getElementById('card').value.trim(),
+              dry:document.getElementById('dry').checked};
+  const r=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},
+                              body:JSON.stringify(body)});
+  const d=await r.json();
+  if(d.error) append('log', '⚠️ '+d.error);
+  else refreshState();
+};
+document.getElementById('btnStop').onclick = async ()=>{
+  await fetch('/stop',{method:'POST'});
+};
+document.getElementById('btnFollowLog').onclick = async ()=>{
+  clearPanes();   // clear first so the bounded /stream replay is not duplicated
+  const r=await fetch('/follow',{method:'POST',headers:{'Content-Type':'application/json'},
+                                 body:'{}'});
+  const d=await r.json();
+  if(d.error) append('log','⚠️ '+d.error);
+  else append('log','▶ Following log: '+d.path.split(/[\\/]/).pop());
+};
+document.getElementById('btnState').onclick = refreshState;
+// 人工控制通道：写 checkpoints/_control.json，agent 下一轮 decide 消费
+async function sendControl(action){
+  const r=await fetch('/control',{method:'POST',headers:{'Content-Type':'application/json'},
+                                 body:JSON.stringify({action})});
+  const d=await r.json();
+  if(d.error) append('log','⚠️ '+d.error);
+  else append('log','⏹ Control sent: '+action+' (effective on next decide)');
+}
+document.getElementById('btnPause').onclick = ()=>sendControl('pause');
+document.getElementById('btnStopBest').onclick = ()=>sendControl('stop_best');
+
+// 启动时拉一次状态 + 定时刷新
+refreshState();
+// Prefill the last used data path (AGENTIC_GAN_DATA wins; empty otherwise).
+(async()=>{
+  try{
+    const c=await (await fetch('/config')).json();
+    const el=document.getElementById('data');
+    if(el && !el.value && c.data) el.value=c.data;
+  }catch(_){}
+})();
+// 运行中也要刷新（旧版只在空闲时刷，右侧看起来像死的）
+setInterval(refreshState, 8000);
+// 状态轮询：外部命令行启动的 agent 也能被识别（按日志新鲜度 + 阶段/行数）
+async function pollStatus(){
+  try{
+    const d=await (await fetch('/status')).json();
+    // The server was restarted in another language: reload this stale tab.
+    if(d.lang&&d.lang!=='en'){location.reload();return;}
+    if(d.switches) renderSwitches(d.switches);
+    else { const se=document.getElementById('s-switch');
+           if(se){ se.textContent='—'; se.style.color='var(--dim)'; } }
+    const st=document.getElementById('status');
+    if(d.running){
+      st.textContent='Running'+(d.stage?' · '+d.stage:'')+(d.rows?' · '+d.rows+' rows':'');
+      st.className='pill on';
+      document.getElementById('btnRun').disabled=true;
+      document.getElementById('btnStop').disabled=!!d.external;
+    }else{
+      st.textContent='Idle';
+      st.className='pill off';
+      document.getElementById('btnRun').disabled=false;
+      document.getElementById('btnStop').disabled=true;
+    }
+  }catch(e){}
+}
+pollStatus();
+setInterval(pollStatus, 5000);
+
+// MCP 调用记录：agent 只在 AGENTIC_GAN_VERBOSE=1 时打印 [MCP] 行，
+// checkpoints/mcp_calls_*.jsonl 始终有记录（r68）。轮询补齐，避免 MCP 栏空。
+let _mcpSeen = [];
+function mcpKey(it){
+  return `${it.ts}|${it.tool}|${it.status}|${String(it.result||'').slice(0,60)}`;
+}
+async function pollMcp(){
+  try{
+    const d = await (await fetch('/mcp?limit=200', {cache:'no-store'})).json();
+    const items = d.items || [];
+    const keys = items.map(mcpKey);
+    // 找上一次响应在本次尾部的公共后缀，只追加新增部分
+    let n = 0;
+    const max = Math.min(keys.length, _mcpSeen.length);
+    while(n < max && keys[keys.length-1-n] === _mcpSeen[_mcpSeen.length-1-n]) n++;
+    // First poll after the page opens: record present state only, no backfill
+    // (records from a previous run do not belong to this session).
+    if(!_mcpSeen.length){ _mcpSeen = keys; return; }
+    let fresh = items.slice(items.length - (keys.length - n));
+    for(const it of fresh){
+      const left = (it.ts ? it.ts + ' ' : '') + `${it.tool||''}` +
+        (it.status === false ? ' (failed)' : '') +
+        (it.elapsed_s != null ? ' ' + Number(it.elapsed_s).toFixed(2) + 's' : '');
+      const right = it.result ? ' → ' + String(it.result).split('\n')[0] : '';
+      append('mcp', left + right);
+    }
+    _mcpSeen = keys;
+  }catch(_){}
+}
+pollMcp();
+setInterval(pollMcp, 3000);
+</script>
+</body>
+</html>

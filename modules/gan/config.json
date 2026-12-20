@@ -1,0 +1,85 @@
+{
+ "_comment": "AgenticDevice-GaN 运行阈值。缺项用代码内默认值。",
+ "qa": {
+  "target_max_pct": 10.0,
+  "abort_max_pct": 30.0,
+  "retry_max": 2
+ },
+ "search": {
+  "rounds": 3,
+  "step_frac": 0.1,
+  "converged_pct": 0.01,
+  "converged_floor": 0.12,
+  "rms_candidate_threshold": 0.15,
+  "joint_grid": true,
+  "joint_max_params": 2,
+  "joint_points": 3,
+  "joint_step_frac": 0.1,
+  "joint_max_points": 9,
+  "domain_order": [
+   "iv",
+   "cv",
+   "ig",
+   "s",
+   "pulse"
+  ],
+  "domain_reorder": true,
+  "domain_feedback": true,
+  "feedback_tol": 0.02,
+  "page_guard_ratio": 1.1,
+  "note": "joint_*：每个阶段先对 2 个共享参数做 3×3 联合网格（目标含所有数据源页），再走坐标步；joint_grid=false 关闭。domain_*：跨域提参（docs/domain-extraction-flow-2026-11-05.md）——reorder=按域排阶段，feedback=每域结束回检其他域，tol=恶化容差，page_guard_ratio=页级护栏",
+  "nested_domain_gate": true,
+  "domain_rollback_budget": 2,
+  "page_gate_threshold": 0.12,
+  "s_global_view": true,
+  "s_global_check_every": 2,
+  "cross_domain_tol": 0.1,
+  "domain_exit_pct": 0.15,
+  "shape_weight": 0.3,
+  "note_shape": "目标函数里特征项（shape_term ∈0~1）的全局权重。err 是官方评分口径，必须主导；等权时特征改善可抵消 err 恶化（CV 实测 +28% err 仍被接受）。shape_term 最大贡献 = 该权重",
+  "note_domain_exit": "单域误差 ≤ 该值即允许提前结束本域（不必走完剩余 stage，也不受进入基线约束），剩余 stage 留给跨域回访。只影响切域，不降低 QA 门槛（QA 仍需全 stage 访问 + 收敛线 + 页级门）",
+  "note_s_global": "r35：S/Pulse 全局视野——每 s_global_check_every 轮全域 check（IV+CV+S），其余轮只测本域；IV/CV 相对基线回归 >cross_domain_tol 时强制回滚机制参数",
+  "revise_stage_max": 2,
+  "log_weight": 0.0,
+  "log_guard": 0,
+  "subthreshold_span": 1.0,
+  "subthreshold_over": 0.3,
+  "sub_id_floor": 0.0,
+  "subth_exit_pct": 0.05,
+  "subth_err_weight": 0.7,
+  "subth_log_weight": 0.5,
+  "note_log": "r151：对数口径附加诊断（默认权重0、不参与线性评分）。亚阈只算有效段[-3.5,-2.5]，底噪段仅报告；IG 排除过零星点。",
+  "note_subth_defaults": "亚阈诊断窗口与对数底噪未在配置中写死：缺项时用代码内启发式默认；对具体器件可按数据覆盖 subthreshold_lo/hi 与 log_floor/ig_log_floor。"
+ },
+ "select": {
+  "max_params": 5,
+  "stop_ratio": 0.05,
+  "corr_thr": 0.98,
+  "note": "按 utility 降序扫描：低于最大值的 stop_ratio 就停止，max_params 只是硬上限兜底"
+ },
+ "loop_limit": 100,
+ "prepare": {
+  "model_card": "",
+  "model_format": "hspice",
+  "data_source": "",
+  "device_type": "MOSFET",
+  "device_polarity": "NMOS",
+  "extra_sources": [],
+  "extra_sources_note": "多特性联调时填 [{\"name\":\"cv_only\",\"path\":\"<your_cv_data.pms>\",\"exclude_pages\":[\"cds\"]}]。⚠️ IV 与 CV 不能拼成一个 pms，必须分文件；exclude_pages 按页名前缀排除",
+  "fixed_params": {},
+  "fixed_params_note": "固定模型参数（数据给定的工艺/几何量，如外延层厚度/介电常数/源漏间距）：prepare 时 set_param 写入，并从 plan 阶段表、fit 候选、J、耦合组扫描中排除。默认空=不锁定，由 plan/数据决定；需要锁定时填 {\"参数名\": 数值}，或用 AGENTIC_GAN_FIXED_PARAMS（JSON）覆盖/追加。",
+  "switches": {},
+  "switches_note": "可选：显式指定物理开关（键须在知识库 is_switch 清单内），prepare 时设置并覆盖 plan/LLM 建议与 decide 的 switch_change。也可用 AGENTIC_GAN_SWITCHES（JSON），例如 {\"trapmod\":2,\"shmod\":1,\"fp1mod\":0}；默认空=不干预（由 LLM 判断）",
+  "note": "model_card：模型卡路径（本地后端为本机路径；MeQLab 路线为 VM 上的路径），可用 AGENTIC_GAN_MODEL_CARD 覆盖；data_source 留空时从数据文件名派生，避免所有数据都叫同一个名字",
+  "init_guard_penalty": 0.05
+ },
+ "llm": {
+  "max_tokens": 65536,
+  "timeout_s": 600,
+  "note": "输出上限（含 thinking）。thinking 对 plan / decide 开启，pick 等关闭；历史上 plan 的长 JSON 曾因上限不足被截断，已逐步提高到 65536；提示词向模型声明软预算约 5 万 token"
+ },
+ "memory": {
+  "flat_tol": 0.01,
+  "note": "误差相对变化小于该值视为 flat（verdict 由代码判定，不由 LLM 自评）"
+ }
+}

@@ -1,0 +1,33 @@
+* ASM-HEMT 默认参数卡（由 asmhemt.va 的 MPR 宏默认值生成）
+* 用途：提参基线卡，与任何 truth 卡无关
+
+.SUBCKT MYHEMT d0 g0 s0 b0 dt w=0.0012 l=2.5e-07
+
+xh d0 g0 s0 b0 dt ASMHEMT_INT w=w l=l nf=1
+
+.model ASMHEMT_INT nmos level=81 version=101.0
+
++a1=0.1 adosfp1=0 adosfp2=0 adosfp3=0 adosfp4=0 adosi=0 aj=0.1 at=0
++atrapeta0=0 atraprd=0.5 atraprs=0.1 atrapvoff=0.1 ats=0 bdosfp1=1 bdosfp2=1 bdosfp3=1
++bdosfp4=1 bdosi=1 btrapeta0=0.05 btraprd=0.6 btraprs=0.6 btrapvoff=0.3 cbdo=0 cbgo=0
++cbso=0 cdlag=1e-06 cdscd=0.001 cdscdfp1=0 cdscdfp2=0 cdscdfp3=0 cdscdfp4=0 cdscdtr=1e-15
++cdso=0 cfd=0 cfg=0 cfgd=0 cfgd0=0 cfgdsm=1e-24 cfp1scale=0 cfp2scale=0
++cfp3scale=0 cfp4scale=0 cgdl=0 cgdo=0 cgso=0 cj0=0 csubscale1=0 csubscale2=0
++csubscale3=0 csubscale4=0 csubscalei=0 cth0=1e-09 ctrap1=1e-05 ctrap2=1e-06 ctrap3=0.0001 delta=2
++deltax=0.01 dj=1 ef=1 epsilon=1.066e-10 eta0=1e-09 eta0fp1=1e-09 eta0fp2=1e-09 eta0fp3=1e-09
++eta0fp4=1e-09 eta0tr=1e-15 gamma0fp1=2.12e-12 gamma0fp2=2.12e-12 gamma0fp3=2.12e-12 gamma0fp4=2.12e-12 gamma0i=2.12e-12 gamma1fp1=3.73e-12
++gamma1fp2=3.73e-12 gamma1fp3=3.73e-12 gamma1fp4=3.73e-12 gamma1i=3.73e-12 gdsmin=1e-12 idio=1 igddio=1 igsdio=1
++imin=1e-15 iminfp1=1e-15 iminfp2=1e-15 iminfp3=1e-15 iminfp4=1e-15 k0accd=0 k0accs=0 kns0=0
++krdc=0 krsc=0 kt1=0 ktcfg=0 ktcfgd=0 ktfp1=0.05 ktfp2=0.05 ktfp3=0.05
++ktfp4=0.05 ktgd=0 ktgs=0 ktvbi=0 lambda=0 ldg=1e-06 lsg=1e-06 mexpaccd=2
++mexpaccs=2 mz=0.5 nfactor=0.5 nfactorfp1=0.5 nfactorfp2=0.5 nfactorfp3=0.5 nfactorfp4=0.5 njgd=2.5
++njgs=2.5 noia=1.5e-11 noib=0 noic=0 ns0accd=5e+17 ns0accs=5e+17 qm0fp1=0.001 qm0fp2=0.001
++qm0fp3=0.001 qm0fp4=0.001 qm0i=0.001 rdc=0.0001 rdlag=1000000 rontr1=1e-12 rontr2=1e-13 rontr3=1e-13
++rsc=0.0001 rshg=0.001 rth0=5 rtrap1=1 rtrap2=1 rtrap3=1 talpha=1 tbar=2.5e-08
++thesat=1 tnom=27 tnsc=1e+27 u0=0.17 u0accd=0.155 u0accs=0.155 u0fp1=0.1 u0fp2=0.1
++u0fp3=0.1 u0fp4=0.1 ua=0 ub=0 ute=-0.5 uted=0 utes=0 vatrap=10
++vbi=0.9 vdlr1=2 vdlr2=20 vdsatcv=100 vdscale=5 vdscalefp1=10 vdscalefp2=10 vdscalefp3=10
++vdscalefp4=10 voff=-2 vofffp1=-25 vofffp2=-50 vofffp3=-75 vofffp4=-100 vofftr=1e-09 vsat=190000
++vsataccs=50000 vsatfp1=100000 vsatfp2=100000 vsatfp3=100000 vsatfp4=100000 vtb=250 wd=0.016 xgw=0
+
+.ENDS MYHEMT

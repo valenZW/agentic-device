@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgenticDevice-GaN · 提参 Agent 架构（交付版）</title>
+<style>
+  :root{
+    --bg:#f5f7fb;--card:#fff;--ink:#0f172a;--sub:#475569;--line:#e2e8f0;
+    --blue:#1d4ed8;--blue-soft:#dbeafe;
+    --purple:#7c3aed;--purple-soft:#ede9fe;
+    --cyan:#0891b2;--cyan-soft:#cffafe;
+    --orange:#ea580c;--orange-soft:#ffedd5;
+    --green:#059669;--green-soft:#d1fae5;
+    --red:#b91c1c;--red-soft:#fee2e2;
+    --gray:#64748b;--gray-soft:#f1f5f9;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+    line-height:1.65;font-size:15px}
+  .wrap{max-width:1240px;margin:0 auto;padding:32px 24px 64px}
+
+  header.hero{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 55%,#1d4ed8 100%);
+    color:#fff;border-radius:16px;padding:32px 36px;margin-bottom:24px;
+    box-shadow:0 12px 40px rgba(15,23,42,.18)}
+  header.hero h1{margin:0 0 8px;font-size:27px;letter-spacing:.2px}
+  header.hero .sub{opacity:.86;font-size:14.5px;max-width:900px}
+  .meta{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px}
+  .meta span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);
+    border-radius:20px;padding:3px 12px}
+
+  h2.sec{font-size:19px;margin:38px 0 14px;padding-left:12px;border-left:5px solid var(--blue)}
+  h3.sub{font-size:15.5px;margin:22px 0 10px;color:#1e293b}
+  p{margin:8px 0}
+  .muted{color:var(--sub)}
+  .small{font-size:13px}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;
+    background:var(--gray-soft);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+
+  /* 指标卡 */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0 6px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+    box-shadow:0 2px 10px rgba(15,23,42,.04)}
+  .kpi b{display:block;font-size:22px;color:var(--blue);line-height:1.2}
+  .kpi span{font-size:12.5px;color:var(--sub)}
+
+  /* 分层图 */
+  .layers{margin:16px 0 8px}
+  .layer{display:grid;grid-template-columns:118px 1fr;gap:14px;align-items:stretch;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+    box-shadow:0 2px 10px rgba(15,23,42,.04)}
+  .layer-name{display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:13px;font-weight:700;color:#1e3a8a;background:var(--blue-soft);
+    border-radius:8px;padding:8px}
+  .layer-body{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .mod{background:var(--gray-soft);border:1px solid var(--line);border-radius:8px;
+    padding:8px 12px;min-width:150px}
+  .mod b{display:block;font-size:13.5px;color:#0f172a}
+  .mod span{font-size:11.5px;color:var(--sub)}
+  .mod.blue{background:var(--blue-soft);border-color:#bfdbfe}
+  .mod.purple{background:var(--purple-soft);border-color:#ddd6fe}
+  .mod.cyan{background:var(--cyan-soft);border-color:#a5f3fc}
+  .mod.orange{background:var(--orange-soft);border-color:#fed7aa}
+  .mod.green{background:var(--green-soft);border-color:#a7f3d0}
+  .layer-arrow{text-align:center;color:#94a3b8;font-size:18px;line-height:1.1;margin:4px 0}
+
+  /* 图容器 */
+  .figure{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px 18px 12px;margin:14px 0;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+  .figure .cap{font-size:12.5px;color:var(--sub);margin-top:8px;text-align:center}
+  svg{display:block;width:100%;height:auto}
+
+  /* 嵌套循环 */
+  .nest{border:2px dashed #bfdbfe;border-radius:14px;padding:30px 18px 18px;margin:14px 0;
+    position:relative;background:#f8fbff}
+  .nest-label{position:absolute;top:-12px;left:18px;background:var(--blue);color:#fff;
+    font-size:12px;font-weight:700;border-radius:20px;padding:2px 12px}
+  .nest.stage{border-color:#ddd6fe;background:#fbfaff}
+  .nest.stage .nest-label{background:var(--purple)}
+  .nest.inner{border-color:#a5f3fc;background:#f7feff}
+  .nest.inner .nest-label{background:var(--cyan)}
+  .flowrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+  .flowrow .node{background:#fff;border:1px solid var(--line);border-radius:8px;
+    padding:8px 14px;font-size:13.5px;font-weight:600}
+  .flowrow .arrow{color:#94a3b8;font-size:18px}
+  .flowrow .node.blue{background:var(--blue-soft);border-color:#bfdbfe}
+  .flowrow .node.purple{background:var(--purple-soft);border-color:#ddd6fe}
+  .flowrow .node.cyan{background:var(--cyan-soft);border-color:#a5f3fc}
+  .flowrow .node.orange{background:var(--orange-soft);border-color:#fed7aa}
+  .flowrow .node.green{background:var(--green-soft);border-color:#a7f3d0}
+  .loopnote{font-size:12.5px;color:var(--sub);margin:4px 0 0}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);
+    border-radius:10px;overflow:hidden;font-size:13.5px;margin:12px 0}
+  th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:var(--gray-soft);color:#334155;font-weight:600;font-size:13px}
+  tr:last-child td{border-bottom:none}
+  td b{color:#0f172a}
+
+  /* 机制卡 */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+    box-shadow:0 2px 10px rgba(15,23,42,.04)}
+  .card h4{margin:0 0 6px;font-size:14.5px;color:#1e3a8a}
+  .card p{margin:0;font-size:13px;color:var(--sub)}
+  .tag{display:inline-block;font-size:11px;border-radius:20px;padding:1px 9px;margin-bottom:8px;
+    background:var(--blue-soft);color:#1e40af}
+  .tag.p{background:var(--purple-soft);color:#5b21b6}
+  .tag.o{background:var(--orange-soft);color:#9a3412}
+  .tag.g{background:var(--green-soft);color:#065f46}
+
+  .callout{background:#fff;border:1px solid var(--line);border-left:4px solid var(--cyan);
+    border-radius:8px;padding:12px 16px;margin:14px 0;font-size:13.5px;color:var(--sub)}
+  .callout b{color:#0f172a}
+
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);
+    color:var(--gray);font-size:12px;text-align:center}
+
+  @media (max-width:900px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .grid{grid-template-columns:1fr}
+    .layer{grid-template-columns:1fr}
+    .layer-name{padding:6px}
+  }
+  @media print{
+    body{background:#fff}
+    .wrap{max-width:none;padding:0}
+    header.hero{box-shadow:none}
+    .figure,.card,.kpi,.layer{box-shadow:none;break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>AgenticDevice-GaN · 提参 Agent 架构</h1>
+  <div class="sub">
+    面向 GaN HEMT 紧凑模型（ASM-HEMT）的自动参数提取 Agent：从官方
+    <code>.pms</code> 数据出发，经过数据审计、LLM 规划、有界搜索、分页校验与官方 QA，
+    输出可仿真的模型卡与参数快照。
+  </div>
+  <div class="meta">
+    <span>交付版架构说明</span>
+    <span>四域：IV / IG / CV / S</span>
+    <span>10 个编排节点</span>
+    <span>大回环嵌小回环</span>
+    <span>可断点恢复</span>
+    <span>多尺寸 × 多温度</span>
+  </div>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><b>5</b><span>数据域，按数据实际页面启用</span></div>
+  <div class="kpi"><b>10</b><span>LangGraph 节点，条件路由闭环</span></div>
+  <div class="kpi"><b>3 层</b><span>误差视图：阶段 / 域 / 全域</span></div>
+  <div class="kpi"><b>2 级</b><span>循环：域大回环 + 阶段小回环</span></div>
+</div>
+
+<h2 class="sec">一、分层架构</h2>
+<p class="muted small">
+  自上而下：交互层负责启停与观察；编排层负责节点调度；智能层负责语义规划与决策；
+  数值层负责搜索与护栏；执行层统一封装建模工具与文件通道；模型与数据层提供仿真和数据；
+  知识层提供参数范围、分组、耦合关系与方程摘要。
+</p>
+
+<div class="layers">
+  <div class="layer">
+    <div class="layer-name">交互层</div>
+    <div class="layer-body">
+      <div class="mod blue"><b>命令行入口</b><span>显式指定工程与数据</span></div>
+      <div class="mod blue"><b>Web 控制台</b><span>实时日志 · 状态快照 · 暂停 / 交付</span></div>
+    </div>
+  </div>
+  <div class="layer-arrow">▼</div>
+
+  <div class="layer">
+    <div class="layer-name">编排层</div>
+    <div class="layer-body">
+      <div class="mod blue"><b>LangGraph StateGraph</b><span>10 节点 · 条件路由 · 状态持久化</span></div>
+    </div>
+  </div>
+  <div class="layer-arrow">▼</div>
+
+  <div class="layer">
+    <div class="layer-name">智能层</div>
+    <div class="layer-body">
+      <div class="mod purple"><b>LLM 规划与决策</b><span>特征 / 目标 / 护栏 / 阶段表 / 机制假设</span></div>
+      <div class="mod purple"><b>受控工具</b><span>方程查询 · 自定义阶段 · 阶段表修正</span></div>
+    </div>
+  </div>
+  <div class="layer-arrow">▼</div>
+
+  <div class="layer">
+    <div class="layer-name">数值层</div>
+    <div class="layer-body">
+      <div class="mod cyan"><b>J 选参</b><span>灵敏度 · 可达范围</span></div>
+      <div class="mod cyan"><b>联合小网格</b><span>强耦合参数对</span></div>
+      <div class="mod cyan"><b>有界模式搜索</b><span>坐标步 · 步长减半</span></div>
+      <div class="mod cyan"><b>交叉验证</b><span>分域敏感性 · 3×3 网格</span></div>
+      <div class="mod cyan"><b>机制探针</b><span>开关 + 配套参数</span></div>
+      <div class="mod cyan"><b>域 gate / 域锁</b><span>页级与跨域护栏</span></div>
+    </div>
+  </div>
+  <div class="layer-arrow">▼</div>
+
+  <div class="layer">
+    <div class="layer-name">执行层</div>
+    <div class="layer-body">
+      <div class="mod"><b>仿真后端接口</b><span>HSPICE（默认）</span></div>
+      <div class="mod"><b>SSH / SCP（可选）</b><span>数据、模型卡、QA 报告</span></div>
+    </div>
+  </div>
+  <div class="layer-arrow">▼</div>
+
+  <div class="layer">
+    <div class="layer-name">模型与数据层</div>
+    <div class="layer-body">
+      <div class="mod green"><b>仿真引擎 + ASM-HEMT</b><span>HSPICE（默认）</span></div>
+      <div class="mod green"><b>官方 .pms 数据</b><span>IV / IG / CV / S</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="callout">
+  <b>知识层（旁路供给）：</b>参数目录、参数族、耦合组、方程摘要与运行配置，
+  供智能层规划与数值层选参使用；数据相关的量级一律从数据推导，不写死。
+</div>
+
+<h2 class="sec">二、控制流</h2>
+<p class="muted small">
+  主链路为「环境准备 → 数据事实 → LLM 规划 → 可信性体检 → 初值辨识 →
+  搜索 / 评估 / 决策小回环 → 官方 QA → 交付」。任意阶段只要仿真不可信，
+  立即终止，避免后续拟合建立在无效仿真的基础上。
+</p>
+
+<div class="figure">
+<svg viewBox="0 0 1180 560" role="img" aria-label="Agent 控制流图">
+  <defs>
+    <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0,1 L8,4.5 L0,8 z" fill="#64748b"/></marker>
+    <marker id="arR" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0,1 L8,4.5 L0,8 z" fill="#b91c1c"/></marker>
+    <marker id="arO" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0,1 L8,4.5 L0,8 z" fill="#ea580c"/></marker>
+  </defs>
+
+  <!-- 行 1 -->
+  <g>
+    <rect x="20" y="40" width="76" height="48" rx="24" fill="#94a3b8"/>
+    <text x="58" y="69" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">START</text>
+
+    <rect x="130" y="40" width="112" height="52" rx="10" fill="#1d4ed8"/>
+    <text x="186" y="61" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">prepare</text>
+    <text x="186" y="77" text-anchor="middle" fill="#dbeafe" font-size="9.5">工程与模型源准备</text>
+
+    <rect x="278" y="40" width="104" height="52" rx="10" fill="#1d4ed8"/>
+    <text x="330" y="61" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">audit</text>
+    <text x="330" y="77" text-anchor="middle" fill="#dbeafe" font-size="9.5">数据画像</text>
+
+    <rect x="418" y="40" width="104" height="52" rx="10" fill="#7c3aed"/>
+    <text x="470" y="61" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">plan</text>
+    <text x="470" y="77" text-anchor="middle" fill="#ede9fe" font-size="9.5">LLM 规划</text>
+
+    <rect x="558" y="40" width="112" height="52" rx="10" fill="#1d4ed8"/>
+    <text x="614" y="61" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">health</text>
+    <text x="614" y="77" text-anchor="middle" fill="#dbeafe" font-size="9.5">基线 · 开关 · 可信性</text>
+  </g>
+
+  <!-- 固定边 行 1 -->
+  <g stroke="#64748b" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+    <line x1="96" y1="64" x2="126" y2="66"/>
+    <line x1="242" y1="66" x2="274" y2="66"/>
+    <line x1="382" y1="66" x2="414" y2="66"/>
+    <line x1="522" y1="66" x2="554" y2="66"/>
+  </g>
+
+  <!-- 行 2 -->
+  <g>
+    <rect x="130" y="190" width="104" height="52" rx="10" fill="#1d4ed8"/>
+    <text x="182" y="211" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">init</text>
+    <text x="182" y="227" text-anchor="middle" fill="#dbeafe" font-size="9.5">初值辨识</text>
+
+    <rect x="278" y="190" width="104" height="52" rx="10" fill="#1d4ed8"/>
+    <text x="330" y="211" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">fit</text>
+    <text x="330" y="227" text-anchor="middle" fill="#dbeafe" font-size="9.5">阶段内搜索</text>
+
+    <rect x="418" y="190" width="104" height="52" rx="10" fill="#0891b2"/>
+    <text x="470" y="211" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">check</text>
+    <text x="470" y="227" text-anchor="middle" fill="#cffafe" font-size="9.5">分页误差 · 特征 · 护栏</text>
+
+    <rect x="558" y="190" width="112" height="52" rx="10" fill="#7c3aed"/>
+    <text x="614" y="211" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">decide</text>
+    <text x="614" y="227" text-anchor="middle" fill="#ede9fe" font-size="9.5">LLM 决策 + 规则兜底</text>
+  </g>
+
+  <!-- 边：行 1 → 行 2 -->
+  <g stroke="#64748b" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+    <path d="M614 92 V150 H182 V186"/>
+  </g>
+  <text x="626" y="112" fill="#475569" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">trusted = true</text>
+
+  <!-- health 不可信 → END -->
+  <g stroke="#b91c1c" stroke-width="1.5" fill="none" stroke-dasharray="6 4" marker-end="url(#arR)">
+    <path d="M670 66 H930 V364 H904"/>
+  </g>
+  <text x="700" y="58" fill="#b91c1c" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">不可信 → 终止</text>
+
+  <!-- 行 2 固定边 -->
+  <g stroke="#64748b" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+    <line x1="234" y1="216" x2="274" y2="216"/>
+    <line x1="382" y1="216" x2="414" y2="216"/>
+    <line x1="522" y1="216" x2="554" y2="216"/>
+  </g>
+
+  <!-- decide → fit 回环 -->
+  <g stroke="#64748b" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+    <path d="M614 190 V160 H330 V186"/>
+  </g>
+  <text x="472" y="152" text-anchor="middle" fill="#475569" font-size="11"
+        paint-order="stroke" stroke="#fff" stroke-width="3">continue / switch_group</text>
+
+  <!-- 行 3 -->
+  <g>
+    <rect x="418" y="340" width="104" height="52" rx="10" fill="#ea580c"/>
+    <text x="470" y="361" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">qa</text>
+    <text x="470" y="377" text-anchor="middle" fill="#ffedd5" font-size="9.5">官方报告</text>
+
+    <rect x="558" y="340" width="104" height="52" rx="10" fill="#059669"/>
+    <text x="610" y="361" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">save</text>
+    <text x="610" y="377" text-anchor="middle" fill="#d1fae5" font-size="9.5">模型卡 + 参数快照</text>
+
+    <rect x="820" y="340" width="80" height="48" rx="24" fill="#94a3b8"/>
+    <text x="860" y="369" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">END</text>
+  </g>
+
+  <!-- decide → qa -->
+  <g stroke="#64748b" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+    <path d="M614 242 V290 H470 V336"/>
+  </g>
+  <text x="560" y="282" fill="#475569" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">finish</text>
+
+  <!-- fit → qa（收敛） -->
+  <g stroke="#64748b" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+    <path d="M330 242 V320 H430 V336"/>
+  </g>
+  <text x="348" y="312" fill="#475569" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">收敛</text>
+
+  <!-- decide → END -->
+  <g stroke="#64748b" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+    <path d="M670 216 H760 V364 H816"/>
+  </g>
+  <text x="700" y="208" fill="#475569" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">end</text>
+
+  <!-- qa → save -->
+  <g stroke="#64748b" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+    <line x1="522" y1="366" x2="554" y2="366"/>
+  </g>
+  <text x="538" y="358" text-anchor="middle" fill="#475569" font-size="11"
+        paint-order="stroke" stroke="#fff" stroke-width="3">通过</text>
+
+  <!-- qa → fit（重试） -->
+  <g stroke="#ea580c" stroke-width="1.5" fill="none" stroke-dasharray="6 4" marker-end="url(#arO)">
+    <path d="M455 392 C420 470, 380 430, 350 246"/>
+  </g>
+  <text x="330" y="455" fill="#9a3412" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">未过且未超预算</text>
+
+  <!-- save → END -->
+  <g stroke="#64748b" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+    <path d="M662 366 H816"/>
+  </g>
+  <text x="738" y="358" text-anchor="middle" fill="#475569" font-size="11"
+        paint-order="stroke" stroke="#fff" stroke-width="3">交付</text>
+
+  <!-- 图例 -->
+  <g font-size="11" fill="#475569">
+    <rect x="20" y="500" width="14" height="10" rx="2" fill="#1d4ed8"/>
+    <text x="40" y="510">执行节点</text>
+    <rect x="110" y="500" width="14" height="10" rx="2" fill="#7c3aed"/>
+    <text x="130" y="510">LLM 决策节点</text>
+    <rect x="240" y="500" width="14" height="10" rx="2" fill="#ea580c"/>
+    <text x="260" y="510">QA 节点</text>
+    <rect x="330" y="500" width="14" height="10" rx="2" fill="#059669"/>
+    <text x="350" y="510">交付节点</text>
+  </g>
+</svg>
+<div class="cap">实线为正常流转；红色虚线为仿真不可信时的硬终止；橙色虚线为 QA 预算内重试。</div>
+</div>
+
+<h3 class="sub">节点职责</h3>
+<table>
+  <thead><tr><th style="width:13%">节点</th><th>职责</th><th style="width:30%">关键产出</th></tr></thead>
+  <tbody>
+    <tr><td><b>prepare</b></td><td>创建隔离工程、重建模型源、注册数据源、同步器件几何、构建视图过滤</td><td>工程上下文、数据源、几何信息</td></tr>
+    <tr><td><b>audit</b></td><td>只读数据：组 / 轴 / 页 / 向量布局、曲线、S 参数事实</td><td>数据画像、数据曲线</td></tr>
+    <tr><td><b>plan</b></td><td>LLM 依据曲线定义特征、特征到参数映射、阶段表、目标函数、护栏与开关</td><td>规划对象</td></tr>
+    <tr><td><b>health</b></td><td>读取效应开关、跑基线、验证「改参数后误差确实变化」</td><td>开关、基线、可信标志</td></tr>
+    <tr><td><b>init</b></td><td>从数据反推初值，多候选实测裁决，不扫描全空间</td><td>参数初值</td></tr>
+    <tr><td><b>fit</b></td><td>当前阶段内计算 J、选参、联合网格、有界坐标搜索、回读校验</td><td>参数、目标值、选中参数</td></tr>
+    <tr><td><b>check</b></td><td>重新仿真并计算分页误差、特征、硬/软护栏、域误差与页级诊断</td><td>误差、逐页结果、特征值</td></tr>
+    <tr><td><b>decide</b></td><td>依据数值与诊断决定继续 / 换组 / 回退 / 重选初值 / 机制试验 / 收尾</td><td>下一动作与决策记录</td></tr>
+    <tr><td><b>qa</b></td><td>调用官方 QA、轮询、导出并解析报告</td><td>QA 结论、官方归一化 RMSE</td></tr>
+    <tr><td><b>save</b></td><td>必要时回滚到历史最优，复制模型卡，写参数快照</td><td>模型卡、参数 JSON</td></tr>
+  </tbody>
+</table>
+
+<h2 class="sec">三、域与阶段：大回环嵌小回环</h2>
+
+<div class="nest">
+  <span class="nest-label">大回环 · 域级</span>
+  <div class="flowrow">
+    <span class="node blue">IV</span><span class="arrow">→</span>
+    <span class="node blue">IG</span><span class="arrow">→</span>
+    <span class="node blue">CV</span><span class="arrow">→</span>
+    <span class="node blue">S</span>
+  </div>
+  <p class="loopnote">域 gate 判定推进；域锁防止跳域；跨域护栏保护已收敛的域。</p>
+
+  <div class="nest stage">
+    <span class="nest-label">小回环 · 阶段级</span>
+    <div class="flowrow">
+      <span class="node purple">fit 搜索</span><span class="arrow">→</span>
+      <span class="node purple">check 评估</span><span class="arrow">→</span>
+      <span class="node purple">decide 决策</span><span class="arrow">↺</span>
+    </div>
+    <p class="loopnote">阶段表由 LLM 规划、代码排序；每阶段走完再进入下一阶段。</p>
+
+    <div class="nest inner">
+      <span class="nest-label">搜索内循环</span>
+      <div class="flowrow">
+        <span class="node cyan">J 选参</span><span class="arrow">→</span>
+        <span class="node cyan">联合小网格</span><span class="arrow">→</span>
+        <span class="node cyan">有界坐标步</span><span class="arrow">→</span>
+        <span class="node cyan">候选评估</span><span class="arrow">↺</span>
+      </div>
+      <p class="loopnote">候选必须同时满足误差改善与硬护栏；失败则回退或步长减半。</p>
+    </div>
+  </div>
+</div>
+
+<h3 class="sub">跨域提参 ABCD</h3>
+<table>
+  <thead><tr><th style="width:18%">阶段</th><th>行为</th></tr></thead>
+  <tbody>
+    <tr><td><b>A · IV 初模</b></td><td>只按 IV 域误差搜索，其他域不为 IV 让路。</td></tr>
+    <tr><td><b>B · CV / IG 初模</b></td><td>进入新域时快照其他域基线，只按本域误差搜索。</td></tr>
+    <tr><td><b>C · 交叉验证</b></td><td>切域时对共享参数做分域敏感性；对双域敏感且已知的耦合对做 3×3 网格。</td></tr>
+    <tr><td><b>D · 全域微调</b></td><td>阶段表走完后，用全域误差对高 utility 参数做小步联合微调。</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub">护栏体系</h3>
+<table>
+  <thead><tr><th style="width:20%">护栏</th><th>作用</th></tr></thead>
+  <tbody>
+    <tr><td><b>页级护栏</b></td><td>单页误差相对域基线恶化超限 → 记违规，交决策节点处理。</td></tr>
+    <tr><td><b>页级门</b></td><td>交付 / 进 QA 前，所有页误差必须低于配置阈值。</td></tr>
+    <tr><td><b>域级门</b></td><td>本域所有阶段访问完、误差不高于进入基线，才允许切域。</td></tr>
+    <tr><td><b>域锁</b></td><td>本域未完成时拒绝跳到另一个未完成域，保留 S 域回访 IV/CV 的通路。</td></tr>
+    <tr><td><b>跨域护栏</b></td><td>S 参数阶段定期全域校验；IV/CV 回归超限 → 强制回滚，禁止牺牲旧域。</td></tr>
+    <tr><td><b>硬特征护栏</b></td><td>阈值、SS、电容比等特征越界 → 候选直接拒绝，即使总误差更低。</td></tr>
+  </tbody>
+</table>
+
+<h2 class="sec">四、单轮搜索内循环</h2>
+
+<div class="figure">
+<svg viewBox="0 0 1100 190" role="img" aria-label="单轮搜索内循环">
+  <defs>
+    <marker id="ar2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0,1 L8,4.5 L0,8 z" fill="#64748b"/></marker>
+  </defs>
+
+  <g>
+    <rect x="20" y="60" width="150" height="58" rx="9" fill="#dbeafe"/>
+    <text x="95" y="84" text-anchor="middle" fill="#1e3a8a" font-size="12.5" font-weight="700">读取当前参数</text>
+    <text x="95" y="101" text-anchor="middle" fill="#475569" font-size="9.5">仅下发变化项</text>
+
+    <rect x="210" y="60" width="150" height="58" rx="9" fill="#dbeafe"/>
+    <text x="285" y="84" text-anchor="middle" fill="#1e3a8a" font-size="12.5" font-weight="700">仿真 / 刷新视图</text>
+    <text x="285" y="101" text-anchor="middle" fill="#475569" font-size="9.5">按观测域重建</text>
+
+    <rect x="400" y="60" width="170" height="58" rx="9" fill="#cffafe"/>
+    <text x="485" y="84" text-anchor="middle" fill="#155e75" font-size="12.5" font-weight="700">导出观测向量</text>
+    <text x="485" y="101" text-anchor="middle" fill="#475569" font-size="9.5">数据侧固定尺度归一化</text>
+
+    <rect x="610" y="60" width="180" height="58" rx="9" fill="#cffafe"/>
+    <text x="700" y="84" text-anchor="middle" fill="#155e75" font-size="12.5" font-weight="700">误差 + 特征 + 护栏</text>
+    <text x="700" y="101" text-anchor="middle" fill="#475569" font-size="9.5">硬约束优先于分数</text>
+
+    <path d="M830 89 L880 89 L880 62 L950 62" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#ar2)"/>
+    <rect x="950" y="38" width="120" height="48" rx="9" fill="#d1fae5"/>
+    <text x="1010" y="58" text-anchor="middle" fill="#065f46" font-size="12" font-weight="700">接受 / 快照</text>
+    <text x="1010" y="74" text-anchor="middle" fill="#475569" font-size="9.5">改善且护栏通过</text>
+
+    <path d="M880 89 L880 140 L950 140" fill="none" stroke="#ea580c" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar2)"/>
+    <rect x="950" y="116" width="120" height="48" rx="9" fill="#ffedd5"/>
+    <text x="1010" y="136" text-anchor="middle" fill="#9a3412" font-size="12" font-weight="700">回退 / 减半</text>
+    <text x="1010" y="152" text-anchor="middle" fill="#475569" font-size="9.5">无改善或护栏拒绝</text>
+  </g>
+
+  <g stroke="#64748b" stroke-width="1.6" fill="none" marker-end="url(#ar2)">
+    <line x1="170" y1="89" x2="206" y2="89"/>
+    <line x1="360" y1="89" x2="396" y2="89"/>
+    <line x1="570" y1="89" x2="606" y2="89"/>
+  </g>
+  <text x="790" y="52" fill="#475569" font-size="10.5" paint-order="stroke" stroke="#fff" stroke-width="3">判定</text>
+</svg>
+<div class="cap">J 只用于选参与可达性判断；搜索方向由实测误差决定，避免强非线性区局部斜率误导。</div>
+</div>
+
+<h2 class="sec">五、数据流与持久化</h2>
+
+<div class="figure">
+<svg viewBox="0 0 1100 300" role="img" aria-label="数据流">
+  <defs>
+    <marker id="ar3" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0,1 L8,4.5 L0,8 z" fill="#64748b"/></marker>
+  </defs>
+
+  <rect x="20" y="120" width="150" height="60" rx="9" fill="#d1fae5"/>
+  <text x="95" y="145" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="700">官方 .pms 数据</text>
+  <text x="95" y="163" text-anchor="middle" fill="#475569" font-size="9.5">IV / IG / CV / S</text>
+
+  <rect x="210" y="120" width="130" height="60" rx="9" fill="#dbeafe"/>
+  <text x="275" y="145" text-anchor="middle" fill="#1e3a8a" font-size="12.5" font-weight="700">audit</text>
+  <text x="275" y="163" text-anchor="middle" fill="#475569" font-size="9.5">只输出数据事实</text>
+
+  <rect x="380" y="120" width="140" height="60" rx="9" fill="#ede9fe"/>
+  <text x="450" y="145" text-anchor="middle" fill="#5b21b6" font-size="12.5" font-weight="700">plan</text>
+  <text x="450" y="163" text-anchor="middle" fill="#475569" font-size="9.5">LLM 规划</text>
+
+  <rect x="560" y="120" width="170" height="60" rx="9" fill="#dbeafe"/>
+  <text x="645" y="145" text-anchor="middle" fill="#1e3a8a" font-size="12.5" font-weight="700">仿真会话</text>
+  <text x="645" y="163" text-anchor="middle" fill="#475569" font-size="9.5">模型/数据源</text>
+
+  <rect x="770" y="120" width="130" height="60" rx="9" fill="#cffafe"/>
+  <text x="835" y="145" text-anchor="middle" fill="#155e75" font-size="12.5" font-weight="700">check</text>
+  <text x="835" y="163" text-anchor="middle" fill="#475569" font-size="9.5">模型曲线 + 误差</text>
+
+  <rect x="940" y="120" width="130" height="60" rx="9" fill="#ede9fe"/>
+  <text x="1005" y="145" text-anchor="middle" fill="#5b21b6" font-size="12.5" font-weight="700">decide</text>
+  <text x="1005" y="163" text-anchor="middle" fill="#475569" font-size="9.5">下一动作</text>
+
+  <g stroke="#64748b" stroke-width="1.6" fill="none" marker-end="url(#ar3)">
+    <line x1="170" y1="150" x2="206" y2="150"/>
+    <line x1="340" y1="150" x2="376" y2="150"/>
+    <line x1="520" y1="150" x2="556" y2="150"/>
+    <line x1="730" y1="150" x2="766" y2="150"/>
+    <line x1="900" y1="150" x2="936" y2="150"/>
+    <path d="M1005 180 V230 H645 V184" stroke-dasharray="5 4"/>
+  </g>
+  <text x="820" y="222" fill="#475569" font-size="10.5" paint-order="stroke" stroke="#fff" stroke-width="3">回写参数 / 换组</text>
+
+  <rect x="770" y="250" width="300" height="40" rx="8" fill="#f1f5f9"/>
+  <text x="920" y="275" text-anchor="middle" fill="#334155" font-size="11.5">
+    每轮状态落盘 → Web 控制台 / 断点恢复
+  </text>
+  <g stroke="#64748b" stroke-width="1.4" fill="none" marker-end="url(#ar3)">
+    <line x1="835" y1="180" x2="835" y2="246"/>
+  </g>
+
+  <rect x="560" y="40" width="130" height="46" rx="8" fill="#f1f5f9"/>
+  <text x="625" y="68" text-anchor="middle" fill="#334155" font-size="11.5">参数知识库</text>
+  <g stroke="#64748b" stroke-width="1.4" fill="none" marker-end="url(#ar3)">
+    <line x1="625" y1="86" x2="625" y2="116"/>
+  </g>
+</svg>
+<div class="cap">数据事实只由 audit 产生；LLM 只做解释与规划；模型曲线由 check 导出；每轮状态可恢复。</div>
+</div>
+
+<table>
+  <thead><tr><th style="width:30%">运行产物</th><th>用途</th></tr></thead>
+  <tbody>
+    <tr><td><b>模型卡 <code>.lib</code></b></td><td>最终可仿真模型，直接用于下游设计。</td></tr>
+    <tr><td><b>参数快照 <code>.json</code></b></td><td>参数、逐页误差、特征、开关、QA 信息。</td></tr>
+    <tr><td><b>实时状态</b></td><td>每轮落盘，供控制台显示与断点恢复。</td></tr>
+    <tr><td><b>完整状态</b></td><td>恢复完整流程状态，从原阶段继续。</td></tr>
+    <tr><td><b>QA 报告</b></td><td>官方口径的质量证据与失败页定位。</td></tr>
+  </tbody>
+</table>
+
+<h2 class="sec">六、部署拓扑</h2>
+
+<div class="figure">
+<svg viewBox="0 0 1100 470" role="img" aria-label="部署拓扑">
+  <defs>
+    <marker id="ar4" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0,1 L8,4.5 L0,8 z" fill="#64748b"/></marker>
+  </defs>
+
+  <rect x="30" y="40" width="380" height="270" rx="12" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+  <text x="50" y="66" fill="#1e3a8a" font-size="13" font-weight="700">Agent 主机</text>
+  <rect x="60" y="84" width="320" height="52" rx="8" fill="#fff" stroke="#dbeafe"/>
+  <text x="220" y="106" text-anchor="middle" fill="#1e3a8a" font-size="12.5" font-weight="700">命令行 / Web 控制台</text>
+  <text x="220" y="123" text-anchor="middle" fill="#64748b" font-size="9.5">启停 · 日志 · 状态 · 人工控制</text>
+
+  <rect x="60" y="152" width="320" height="52" rx="8" fill="#fff" stroke="#dbeafe"/>
+  <text x="220" y="174" text-anchor="middle" fill="#1e3a8a" font-size="12.5" font-weight="700">LangGraph 编排 + 数值搜索</text>
+  <text x="220" y="191" text-anchor="middle" fill="#64748b" font-size="9.5">规划 · 搜索 · 校验 · 决策</text>
+
+  <rect x="60" y="220" width="320" height="52" rx="8" fill="#fff" stroke="#dbeafe"/>
+  <text x="220" y="242" text-anchor="middle" fill="#1e3a8a" font-size="12.5" font-weight="700">本地快照与断点</text>
+  <text x="220" y="259" text-anchor="middle" fill="#64748b" font-size="9.5">实时状态 · 参数断点 · 完整状态</text>
+
+  <rect x="640" y="40" width="420" height="270" rx="12" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/>
+  <text x="660" y="66" fill="#065f46" font-size="13" font-weight="700">建模主机</text>
+  <rect x="670" y="84" width="360" height="52" rx="8" fill="#fff" stroke="#d1fae5"/>
+  <text x="850" y="106" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="700">仿真服务（可选）</text>
+  <text x="850" y="123" text-anchor="middle" fill="#64748b" font-size="9.5">工具调用统一入口</text>
+
+  <rect x="670" y="152" width="360" height="52" rx="8" fill="#fff" stroke="#d1fae5"/>
+  <text x="850" y="174" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="700">仿真引擎 + ASM-HEMT</text>
+  <text x="850" y="191" text-anchor="middle" fill="#64748b" font-size="9.5">HSPICE（默认）</text>
+
+  <rect x="670" y="220" width="360" height="52" rx="8" fill="#fff" stroke="#d1fae5"/>
+  <text x="850" y="242" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="700">数据与模型卡</text>
+  <text x="850" y="259" text-anchor="middle" fill="#64748b" font-size="9.5">官方 .pms · 最终 .lib · QA 报告</text>
+
+  <rect x="640" y="350" width="420" height="80" rx="12" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.5"/>
+  <text x="850" y="382" text-anchor="middle" fill="#5b21b6" font-size="13" font-weight="700">LLM 服务</text>
+  <text x="850" y="402" text-anchor="middle" fill="#64748b" font-size="10.5">Anthropic Messages 兼容端点 · 模型可配置</text>
+
+  <g stroke="#64748b" stroke-width="1.6" fill="none" marker-end="url(#ar4)">
+    <line x1="410" y1="110" x2="636" y2="110"/>
+    <line x1="410" y1="178" x2="666" y2="178"/>
+    <path d="M220 310 V390 H636"/>
+  </g>
+  <text x="430" y="101" fill="#475569" font-size="10.5" paint-order="stroke" stroke="#fff" stroke-width="3">MCP over SSE</text>
+  <text x="430" y="170" fill="#475569" font-size="10.5" paint-order="stroke" stroke="#fff" stroke-width="3">SSH / SCP</text>
+  <text x="430" y="382" fill="#475569" font-size="10.5" paint-order="stroke" stroke="#fff" stroke-width="3">HTTPS</text>
+</svg>
+<div class="cap">主机地址、SSH 目标、密钥路径、LLM 端点与凭据均由环境变量注入；包内不保存真实值。</div>
+</div>
+
+<h2 class="sec">七、多尺寸 × 多温度子模块</h2>
+<p class="muted small">
+  四域流程解决单个器件的参数提取；缩放子模块把同一工艺下的一组器件（不同 W/L/nf/T）
+  合并到一张卡。它是独立后处理模块：参数从主流程断点继承，只放开尺寸 / 温度敏感项，
+  默认关闭，不影响主流程。
+</p>
+
+<div class="figure">
+<svg viewBox="0 0 1100 560" role="img" aria-label="多尺寸多温度子模块架构">
+  <defs>
+    <marker id="ar5" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0,1 L8,4.5 L0,8 z" fill="#64748b"/></marker>
+    <marker id="ar5g" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0,1 L8,4.5 L0,8 z" fill="#059669"/></marker>
+  </defs>
+
+  <!-- 上游 -->
+  <rect x="30" y="90" width="210" height="72" rx="10" fill="#dbeafe" stroke="#bfdbfe"/>
+  <text x="135" y="119" text-anchor="middle" fill="#1e3a8a" font-size="12.5" font-weight="700">主流程断点</text>
+  <text x="135" y="137" text-anchor="middle" fill="#475569" font-size="9.5">参数 · 开关 · 交付卡</text>
+
+  <rect x="30" y="200" width="210" height="88" rx="10" fill="#ede9fe" stroke="#ddd6fe"/>
+  <text x="135" y="229" text-anchor="middle" fill="#5b21b6" font-size="12.5" font-weight="700">缩放配置</text>
+  <text x="135" y="247" text-anchor="middle" fill="#475569" font-size="9.5">源清单 · 源权重</text>
+  <text x="135" y="263" text-anchor="middle" fill="#475569" font-size="9.5">阶段表 · 冻结项</text>
+
+  <!-- 子模块框 -->
+  <rect x="300" y="50" width="430" height="470" rx="14" fill="#f8fbff"
+        stroke="#bfdbfe" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="515" y="38" text-anchor="middle" fill="#1e3a8a" font-size="13" font-weight="700">缩放子模块</text>
+
+  <!-- 步骤 -->
+  <g>
+    <rect x="330" y="90" width="380" height="50" rx="8" fill="#dbeafe" stroke="#bfdbfe"/>
+    <text x="520" y="111" text-anchor="middle" fill="#1e3a8a" font-size="12.5" font-weight="700">参数继承 + 冻结保护</text>
+    <text x="520" y="128" text-anchor="middle" fill="#475569" font-size="9.5">复用主流程已定参数，只放开尺寸 / 温度敏感项</text>
+
+    <rect x="330" y="165" width="380" height="50" rx="8" fill="#dbeafe" stroke="#bfdbfe"/>
+    <text x="520" y="186" text-anchor="middle" fill="#1e3a8a" font-size="12.5" font-weight="700">多源注册</text>
+    <text x="520" y="203" text-anchor="middle" fill="#475569" font-size="9.5">上传 · load_data · build_filter</text>
+
+    <rect x="330" y="240" width="380" height="50" rx="8" fill="#cffafe" stroke="#a5f3fc"/>
+    <text x="520" y="261" text-anchor="middle" fill="#155e75" font-size="12.5" font-weight="700">温度分组 · 逐源测量</text>
+    <text x="520" y="278" text-anchor="middle" fill="#475569" font-size="9.5">同一温度只设置一次，组内逐源测量</text>
+
+    <rect x="330" y="315" width="380" height="50" rx="8" fill="#cffafe" stroke="#a5f3fc"/>
+    <text x="520" y="336" text-anchor="middle" fill="#155e75" font-size="12.5" font-weight="700">按源权重聚合误差</text>
+    <text x="520" y="353" text-anchor="middle" fill="#475569" font-size="9.5">总误差 = 加权平均；同时保留每源误差</text>
+
+    <rect x="330" y="390" width="380" height="50" rx="8" fill="#dbeafe" stroke="#bfdbfe"/>
+    <text x="520" y="411" text-anchor="middle" fill="#1e3a8a" font-size="12.5" font-weight="700">阶段表坐标搜索</text>
+    <text x="520" y="428" text-anchor="middle" fill="#475569" font-size="9.5">↺ 每轮回到测量 · ±相对步长 · 知识库边界</text>
+
+    <rect x="330" y="465" width="380" height="50" rx="8" fill="#d1fae5" stroke="#a7f3d0"/>
+    <text x="520" y="486" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="700">取最优 · 每源验收</text>
+    <text x="520" y="503" text-anchor="middle" fill="#475569" font-size="9.5">输出每个源的 W / L / nf / T 与误差</text>
+  </g>
+
+  <!-- 上游箭头 -->
+  <g stroke="#64748b" stroke-width="1.6" fill="none" marker-end="url(#ar5)">
+    <line x1="240" y1="126" x2="326" y2="110"/>
+    <path d="M240 244 H285 V132 H326"/>
+  </g>
+
+  <!-- 步骤箭头 -->
+  <g stroke="#64748b" stroke-width="1.6" fill="none" marker-end="url(#ar5)">
+    <line x1="520" y1="140" x2="520" y2="161"/>
+    <line x1="520" y1="215" x2="520" y2="236"/>
+    <line x1="520" y1="290" x2="520" y2="311"/>
+    <line x1="520" y1="365" x2="520" y2="386"/>
+    <line x1="520" y1="440" x2="520" y2="461"/>
+  </g>
+
+  <!-- 输出 -->
+  <rect x="790" y="90" width="270" height="330" rx="12" fill="#ecfdf5" stroke="#a7f3d0"/>
+  <text x="925" y="116" text-anchor="middle" fill="#065f46" font-size="13" font-weight="700">输出</text>
+
+  <rect x="810" y="132" width="230" height="48" rx="7" fill="#fff" stroke="#d1fae5"/>
+  <text x="925" y="152" text-anchor="middle" fill="#065f46" font-size="12" font-weight="700">合并参数</text>
+  <text x="925" y="168" text-anchor="middle" fill="#64748b" font-size="9.5">多器件共享一张卡</text>
+
+  <rect x="810" y="200" width="230" height="48" rx="7" fill="#fff" stroke="#d1fae5"/>
+  <text x="925" y="220" text-anchor="middle" fill="#065f46" font-size="12" font-weight="700">每源验收表</text>
+  <text x="925" y="236" text-anchor="middle" fill="#64748b" font-size="9.5">W / L / nf / T + 误差</text>
+
+  <rect x="810" y="268" width="230" height="48" rx="7" fill="#fff" stroke="#d1fae5"/>
+  <text x="925" y="288" text-anchor="middle" fill="#065f46" font-size="12" font-weight="700">逐页结果</text>
+  <text x="925" y="304" text-anchor="middle" fill="#64748b" font-size="9.5">源:页@温度 → 误差</text>
+
+  <rect x="810" y="336" width="230" height="48" rx="7" fill="#fff" stroke="#d1fae5"/>
+  <text x="925" y="356" text-anchor="middle" fill="#065f46" font-size="12" font-weight="700">运行存档</text>
+  <text x="925" y="372" text-anchor="middle" fill="#64748b" font-size="9.5">params / per_page</text>
+
+  <g stroke="#059669" stroke-width="1.6" fill="none" marker-end="url(#ar5g)">
+    <path d="M710 490 H750 V360 H786"/>
+  </g>
+  <text x="724" y="482" fill="#065f46" font-size="10.5" paint-order="stroke" stroke="#fff" stroke-width="3">写回 / 验收</text>
+
+  <text x="30" y="545" fill="#64748b" font-size="10.5">默认 enabled = false；不改变四域主流程。</text>
+</svg>
+<div class="cap">子模块复用主 Agent 的建模接口、知识库边界与目标函数；参数只从断点继承，不重新规划。</div>
+</div>
+
+<h3 class="sub">参数分层与搜索顺序</h3>
+<table>
+  <thead><tr><th style="width:18%">类别</th><th style="width:26%">典型参数</th><th>多器件行为</th><th style="width:14%">搜索顺序</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><b>W / nf 纯乘性</b></td>
+      <td><code>u0</code> / <code>voff</code> / <code>vsat</code> / <code>rsc</code> / <code>rdc</code> / 电容参数</td>
+      <td>宽度与指数只乘进电流与电荷，已拟合的单位化参数无需改变。</td>
+      <td>通常冻结</td>
+    </tr>
+    <tr>
+      <td><b>access 区</b></td>
+      <td><code>ns0acc*</code> / <code>u0acc*</code> / <code>mexpacc*</code></td>
+      <td>与 W 无关，决定 access 电阻与电流，多器件同步响应。</td>
+      <td>中段</td>
+    </tr>
+    <tr>
+      <td><b>短沟道（L 相关）</b></td>
+      <td><code>eta0</code> / <code>vdscale</code> / <code>lambda</code> / <code>cdscd</code></td>
+      <td>主要影响 L 偏离基准的器件；只有多 L 数据才能从欠定中辨识。</td>
+      <td>中后段</td>
+    </tr>
+    <tr>
+      <td><b>热（绝对量）</b></td>
+      <td><code>rth0</code> / <code>cth0</code> / <code>ute</code> / <code>at</code> / <code>kt1</code></td>
+      <td>热阻是每实例绝对量，多个尺寸共享同一值，必然存在结构性折中。</td>
+      <td>最后，接受折中</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <b>缩放口径：</b>W / nf 是纯乘性缩放，换尺寸只乘一个因子；真正需要多尺寸数据辨识的是
+  短沟道参数；热阻是绝对量，多尺寸共享同一参数时不能用调参消除全部残差。
+</div>
+
+<div class="grid" style="grid-template-columns:repeat(2,1fr)">
+  <div class="card">
+    <span class="tag p">输入</span>
+    <h4>断点 + 缩放配置</h4>
+    <p>
+      主流程断点提供参数、开关与交付卡；缩放配置提供源清单、源权重、冻结项、阶段表、
+      搜索轮数与数据域。模型卡留空时继承交付卡。
+    </p>
+  </div>
+  <div class="card">
+    <span class="tag g">输出</span>
+    <h4>合并卡 + 验收证据</h4>
+    <p>
+      合并参数、每源验收表（W/L/nf/T 与误差）、逐页结果（源:页@温度）以及
+      <code>params.json</code> / <code>per_page.json</code> 运行存档。
+    </p>
+  </div>
+</div>
+
+<h2 class="sec">八、关键机制</h2>
+
+<div class="grid">
+  <div class="card">
+    <span class="tag">规划</span>
+    <h4>数据驱动规划</h4>
+    <p>audit 只输出数据事实，不预计算指标；plan 由 LLM 定义特征、映射、阶段表、目标与护栏，代码做可求值性检查与兜底。</p>
+  </div>
+  <div class="card">
+    <span class="tag">搜索</span>
+    <h4>有界模式搜索</h4>
+    <p>由 Agent 驱动候选点：正反向步长试探，无改善则步长减半；越出初始窗口且无改善时窗口外扩；硬护栏拒绝的候选直接丢弃。</p>
+  </div>
+  <div class="card">
+    <span class="tag">选参</span>
+    <h4>J 只选参，不定方向</h4>
+    <p>J（雅可比矩阵）按数据侧固定尺度归一化；列范数衡量灵敏度，可达范围衡量贴边程度。方向由实测误差决定。</p>
+  </div>
+  <div class="card">
+    <span class="tag">耦合</span>
+    <h4>耦合组体检 + 联合网格</h4>
+    <p>只有实测有响应的耦合组才进入联合搜索；强耦合参数对用 3×3 小网格联合寻优，方向可正可反，点数有上限。</p>
+  </div>
+  <div class="card">
+    <span class="tag p">机制</span>
+    <h4>机制试验</h4>
+    <p>LLM 提出「开关 + 配套参数」假设；代码先探测配套参数是否改善，再决定是否应用；失败回滚。开张次数与探索轮数均有预算。</p>
+  </div>
+  <div class="card">
+    <span class="tag o">质量</span>
+    <h4>QA 驱动交付</h4>
+    <p>调用官方 QA 并解析报告；未通过且预算未用尽时回到搜索再挤一轮；重试用尽或完成全域微调后交付当前最优，避免空转。</p>
+  </div>
+  <div class="card">
+    <span class="tag g">恢复</span>
+    <h4>断点恢复与人工控制</h4>
+    <p>每轮写实时状态；支持参数断点（带器件指纹校验）与完整状态断点。控制台提供暂停与「停止并交付最优」。</p>
+  </div>
+  <div class="card">
+    <span class="tag">约束</span>
+    <h4>三层误差视图</h4>
+    <p>阶段（L1）→ 域（L2）→ 全域（L3）分层统计；页级护栏单独判定，禁止用聚合平均掩盖单页崩坏。</p>
+  </div>
+  <div class="card">
+    <span class="tag">扩展</span>
+    <h4>多器件合并卡</h4>
+    <p>独立缩放子模块继承主流程断点，按温度分组、逐源测量、按源权重聚合，输出合并参数与每源验收表。</p>
+  </div>
+</div>
+
+<h2 class="sec">九、配置与设计原则</h2>
+
+<table>
+  <thead><tr><th style="width:26%">配置域</th><th>内容</th></tr></thead>
+  <tbody>
+    <tr><td><b>搜索</b></td><td>轮数、步长比例、收敛线、联合网格点数、域顺序、页级护栏比例、跨域回归阈值。</td></tr>
+    <tr><td><b>选参</b></td><td>参数上限、utility 停止比例、相关性去重阈值。</td></tr>
+    <tr><td><b>准备</b></td><td>模型卡路径、格式、固定工艺参数、显式开关、额外数据源。</td></tr>
+    <tr><td><b>QA</b></td><td>目标阈值、止损阈值、重试预算。</td></tr>
+    <tr><td><b>知识库</b></td><td>参数目录、参数族、耦合组、方程摘要。</td></tr>
+  </tbody>
+</table>
+
+<div class="grid" style="grid-template-columns:repeat(2,1fr)">
+  <div class="card">
+    <h4>1. 事实与解释分离</h4>
+    <p>audit 只给事实，LLM 只做解释与规划，数值层只做执行。</p>
+  </div>
+  <div class="card">
+    <h4>2. 硬约束优先于分数</h4>
+    <p>护栏违反的候选即使总误差更低也拒绝。</p>
+  </div>
+  <div class="card">
+    <h4>3. 先定域、再定阶段、最后扫参</h4>
+    <p>域 gate 与域锁保证顺序，不被跳域打乱。</p>
+  </div>
+  <div class="card">
+    <h4>4. 量级从数据来</h4>
+    <p>初值、步长、J 尺度、零值参数尺度均由数据推导，不写死。</p>
+  </div>
+  <div class="card">
+    <h4>5. 可回滚</h4>
+    <p>机制试验、跨域回访、QA 重试都有预算与快照，失败可回到历史最优。</p>
+  </div>
+  <div class="card">
+    <h4>6. 可检验</h4>
+    <p>每个决策都留下观测值、动作、结果与判定，便于人工复核。</p>
+  </div>
+</div>
+
+<footer>
+  AgenticDevice-GaN · GaN HEMT 紧凑模型提参 Agent · 交付版架构说明
+</footer>
+
+</div>
+</body>
+</html>

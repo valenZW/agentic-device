@@ -1,0 +1,6 @@
+{
+  "feature_keywords": ["ss_", "vth", "subth", "dibl", "threshold"],
+  "param_mechanisms": ["threshold", "subthreshold", "ss_vds", "dibl", "dibl_scale"],
+  "vth_keywords": ["vth", "threshold", "subth"],
+  "note": "亚阈相关特征/参数的识别规则。代码只读本文件，不写死特征名/参数名；增删条目即可调整。vth_keywords 用于从 plan 特征中挑阈值电压估计。"
+}

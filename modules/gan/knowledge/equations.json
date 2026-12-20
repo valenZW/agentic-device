@@ -1,0 +1,541 @@
+{
+ "model": "ASM-HEMT 101.0.0",
+ "source": "refs/asm-hemt/vacode/asmhemt.va（教育版 1232 行）+ Khandelwal 2022 手册",
+ "note": "按参数检索的方程摘要，供 decide 工具 get_equations 使用。couples 是本模型里的强共线/联合效应关系，不是猜测。",
+ "equations": {
+  "u0": [
+   {
+    "id": "mob_lowfield",
+    "lines": [
+     171,
+     173
+    ],
+    "expr": "mulf_tdev = U0val*pow(Tdev/Tnom, ute); mu_eff = mulf_tdev/(1 + ua*t0 + ub*t0^2)",
+    "mechanism": "低场迁移率，决定 Id 量级；受 ua/ub 的垂直场退化压缩",
+    "affects": [
+     "Id 线性区斜率",
+     "Id 饱和电流",
+     "膝点 Vdsat"
+    ],
+    "couples": [
+     "ua",
+     "ub",
+     "vsat",
+     "rsc",
+     "rdc"
+    ]
+   },
+   {
+    "id": "vdsat",
+    "lines": [
+     175,
+     177
+    ],
+    "expr": "t0 = 2*vsat_tdev/mu_eff; Vdsat = t0*l*t1/(t0*l + t1)",
+    "mechanism": "膝点由 vsat 与 mu_eff 共同决定——u0 与 vsat 在膝点上强耦合",
+    "affects": [
+     "vknee（Id 峰值位置）",
+     "饱和区电流"
+    ],
+    "couples": [
+     "vsat"
+    ]
+   }
+  ],
+  "ua": [
+   {
+    "id": "mob_vertical",
+    "lines": [
+     173
+    ],
+    "expr": "mu_eff = mulf_tdev/(1 + ua*t0 + ub*t0^2)，t0=(Cg/epsilon)*abs(Vg0-psis)",
+    "mechanism": "垂直场迁移率退化：高 Vgs 时电流被压平（gm 压缩）；gm 压缩还受源极串联电阻（rsc/rdc，负反馈）、速度饱和（vsat，高 Vds 饱和区）与自热（rth0/ute，高功耗温升）影响——低 Vds 线性区以 ua+rsc 为主，高 Vds 饱和区以 vsat+自热为主",
+    "affects": [
+     "高 Vgs 开态电流",
+     "gm 后段斜率"
+    ],
+    "couples": [
+     "u0",
+     "ub",
+     "rsc",
+     "rdc",
+     "vsat",
+     "rth0",
+     "ute"
+    ]
+   }
+  ],
+  "vsat": [
+   {
+    "id": "velocity_sat",
+    "lines": [
+     172,
+     175,
+     177
+    ],
+    "expr": "vsat_tdev = VSATval*pow(Tdev/Tnom, at); t0 = 2*vsat_tdev/mu_eff; Vdsat = t0*l*t1/(t0*l+t1); Vdeff = Vds*(1+(Vds/Vdsat)^delta)^(-1/delta)",
+    "mechanism": "速度饱和决定膝点位置与饱和区电流；vsat 越大膝点越晚",
+    "affects": [
+     "vknee",
+     "Id 饱和区量级",
+     "drop_ratio"
+    ],
+    "couples": [
+     "u0",
+     "delta",
+     "lambda"
+    ]
+   }
+  ],
+  "eta0": [
+   {
+    "id": "dibl",
+    "lines": [
+     758
+    ],
+    "expr": "Voff_dibl = voff - (eta0 + eta0_trap - eta0_cap)*(Vdsx*vdscale)/sqrt(Vdsx^2 + vdscale^2)",
+    "mechanism": "DIBL：阈值随 Vds 平移；eta0（幅度）与 vdscale（转折电压）是乘积形式，强共线",
+    "affects": [
+     "dibl_vth_shift",
+     "Vth@高 Vds"
+    ],
+    "couples": [
+     "vdscale",
+     "voff"
+    ]
+   }
+  ],
+  "vdscale": [
+   {
+    "id": "dibl_scale",
+    "lines": [
+     758
+    ],
+    "expr": "同上：f(Vds)=Vdsx*vdscale/sqrt(Vdsx^2+vdscale^2)",
+    "mechanism": "DIBL 的 Vds 依赖形状（转折点）；与 eta0 共线",
+    "affects": [
+     "dibl 形状",
+     "Vth-Vds 曲线"
+    ],
+    "couples": [
+     "eta0"
+    ]
+   }
+  ],
+  "rsc": [
+   {
+    "id": "source_res",
+    "lines": [
+     823,
+     828
+    ],
+    "expr": "Rsource = rsc_t/(w*nf) + rsbias + rs_cap；rs0 = lsg/(w*nf*qsacc*u0accs_t)",
+    "mechanism": "源侧 access 电阻（串联负反馈）：压低线性区斜率、抬高膝点",
+    "affects": [
+     "Ron",
+     "vknee",
+     "线性区电流"
+    ],
+    "couples": [
+     "u0",
+     "u0accs",
+     "ns0accs",
+     "vsat"
+    ]
+   }
+  ],
+  "rdc": [
+   {
+    "id": "drain_res",
+    "lines": [
+     837,
+     842
+    ],
+    "expr": "Rdrain = rdc_t/(w*nf) + rdbias + Rtrap_t + ron_trap + rd_cap；rd0 = ldg/(w*nf*qsacc*u0accd_t)",
+    "mechanism": "漏侧 access 电阻；与 rsc 对称，影响饱和区压降",
+    "affects": [
+     "Ron 形状",
+     "饱和区电流"
+    ],
+    "couples": [
+     "u0",
+     "u0accd",
+     "ns0accd"
+    ]
+   }
+  ],
+  "rth0": [
+   {
+    "id": "selfheat",
+    "lines": [
+     1187,
+     1189
+    ],
+    "expr": "Pwr(rth) <+ Temp(rth)/rth0;  （Temp 由功耗积分得到）",
+    "mechanism": "自热：高 Vds 功耗使结温上升、电流回落（NDC）",
+    "affects": [
+     "drop_ratio（高 Vds 回落）",
+     "ndc_depth"
+    ],
+    "couples": [
+     "ute",
+     "cth0"
+    ]
+   }
+  ],
+  "ute": [
+   {
+    "id": "temp_mob",
+    "lines": [
+     171
+    ],
+    "expr": "mulf_tdev = U0val*pow(Tdev/Tnom, ute)",
+    "mechanism": "迁移率温度系数；单温度数据下与 rth0 强共线（都只改变回落深度）",
+    "affects": [
+     "回落深度（与 rth0 联合）"
+    ],
+    "couples": [
+     "rth0"
+    ]
+   }
+  ],
+  "cgso": [
+   {
+    "id": "cgs",
+    "lines": [
+     780,
+     790
+    ],
+    "expr": "Cgs 分量由 cgso 与沟道电荷共同构成（cgso 是重叠电容基线）",
+    "mechanism": "栅源重叠电容：主要决定 Cgs 平台高度",
+    "affects": [
+     "Cgs 平台",
+     "cgs_on_plateau"
+    ],
+    "couples": [
+     "cgdo",
+     "cgdl",
+     "vdsatcv"
+    ]
+   }
+  ],
+  "cgdo": [
+   {
+    "id": "cgd",
+    "lines": [
+     788
+    ],
+    "expr": "cgdvar = cgdo - cgdl*VdseffCV",
+    "mechanism": "栅漏重叠电容基线；Cgd 随 Vds 的衰减由 cgdl 描述",
+    "affects": [
+     "Cgd 高 Vds 值",
+     "cgd_ratio"
+    ],
+    "couples": [
+     "cgdl",
+     "vdsatcv",
+     "cgso"
+    ]
+   }
+  ],
+  "cgdl": [
+   {
+    "id": "cgd_rolloff",
+    "lines": [
+     788
+    ],
+    "expr": "cgdvar = cgdo - cgdl*VdseffCV",
+    "mechanism": "Cgd 的 Vds 衰减系数；cgdl=0 时 Cgd 无 Vds 依赖（衰减比恒约 1）",
+    "affects": [
+     "cgd_ratio_vds10_over_vds40",
+     "Cgd 形状"
+    ],
+    "couples": [
+     "cgdo",
+     "vdsatcv"
+    ]
+   }
+  ],
+  "vdsatcv": [
+   {
+    "id": "cgd_transition",
+    "lines": [
+     788
+    ],
+    "expr": "VdseffCV 为 Cgd 衰减的平滑转折电压（由 vdsatcv 控制）",
+    "mechanism": "Cgd 从平台转向衰减的 Vds 位置；与 cgdl 共同决定 Cgd-Vds 形状",
+    "affects": [
+     "Cgd 转折点",
+     "低 Vds Cgd"
+    ],
+    "couples": [
+     "cgdl",
+     "cgdo"
+    ]
+   }
+  ],
+  "nfactor": [
+   {
+    "id": "subthreshold",
+    "lines": [
+     190,
+     196
+    ],
+    "expr": "亚阈区 ndx 公式（含 ALPHAN/ALPHAD 与 ss 相关项）",
+    "mechanism": "亚阈斜率 SS（≈59.5*(1+NFACTOR)）",
+    "affects": [
+     "ss_vds1",
+     "亚阈电流"
+    ],
+    "couples": [
+     "cdscd",
+     "voff"
+    ]
+   }
+  ],
+  "cdscd": [
+   {
+    "id": "ss_vds",
+    "lines": [
+     190,
+     196
+    ],
+    "expr": "SS 随 Vds 的修正项（cdscd 进入亚阈电荷计算）",
+    "mechanism": "SS 的 Vds 依赖；数据 SS 对 Vds 不敏感时该参数不可辨识",
+    "affects": [
+     "ss 随 Vds 变化"
+    ],
+    "couples": [
+     "nfactor"
+    ]
+   }
+  ],
+  "voff": [
+   {
+    "id": "threshold",
+    "lines": [
+     758
+    ],
+    "expr": "Voff_dibl = voff - (eta0 + ...)*(Vdsx*vdscale)/sqrt(Vdsx^2 + vdscale^2)",
+    "mechanism": "阈值偏移（锚点）；与 eta0 在 Vds 依赖上共线",
+    "affects": [
+     "Vth",
+     "亚阈位置"
+    ],
+    "couples": [
+     "eta0",
+     "nfactor"
+    ]
+   }
+  ],
+  "igsdio": [
+   {
+    "id": "igs_diode",
+    "lines": [
+     800,
+     808
+    ],
+    "expr": "Igs = w*l*nf*abs(igsdio + (Tdev/Tnom-1)*ktgs) * (exp(V(gi,si)/(njgs*KboQ*Tdev)) - 1)",
+    "mechanism": "栅-源结二极管饱和电流密度（A/m²），按 w·l·nf 缩放；决定 Ig-Vg 的开启电平",
+    "affects": [
+     "Ig-Vg 开启电平",
+     "Ig 量级"
+    ],
+    "couples": [
+     "njgs",
+     "ktgs",
+     "gatemod",
+     "w",
+     "l",
+     "nf"
+    ]
+   },
+   {
+    "id": "ig_gate_switch",
+    "lines": [
+     427,
+     801
+    ],
+    "expr": "if (gatemod == 1) begin ... end；gatemod=0 时 Igs/Igd 不计算",
+    "mechanism": "gatemod 控制栅流模型是否存在；关闭时 Ig 恒为 0",
+    "affects": [
+     "Ig 全页是否非零"
+    ],
+    "couples": [
+     "gatemod"
+    ]
+   }
+  ],
+  "igddio": [
+   {
+    "id": "igd_diode",
+    "lines": [
+     805,
+     809
+    ],
+    "expr": "Igd = w*l*nf*abs(igddio + (Tdev/Tnom-1)*ktgd) * (exp(V(gi,di)/(njgd*KboQ*Tdev)) - 1)",
+    "mechanism": "栅-漏结二极管饱和电流密度（A/m²），按 w·l·nf 缩放；决定高 Vds 下的 Igd 分量",
+    "affects": [
+     "Ig-Vg 高 Vds 页",
+     "Igs/Igd 分量比"
+    ],
+    "couples": [
+     "njgd",
+     "ktgd",
+     "gatemod",
+     "w",
+     "l",
+     "nf"
+    ]
+   }
+  ],
+  "njgs": [
+   {
+    "id": "igs_exp_slope",
+    "lines": [
+     802,
+     804
+    ],
+    "expr": "Igs ∝ exp(Vgs/(njgs*KboQ*Tdev))；对数斜率 = njgs*KboQ*Tdev*ln10（V/dec）",
+    "mechanism": "栅-源结理想因子：决定 Ig-Vg 对数斜率；室温斜率 ≈ 0.0595*njgs V/dec（nj=1 → 59.5 mV/dec，nj=5 → 298 mV/dec）",
+    "affects": [
+     "Ig-Vg 对数斜率",
+     "Ig 亚阈段形状"
+    ],
+    "couples": [
+     "igsdio",
+     "ktgs",
+     "Tdev",
+     "gatemod"
+    ]
+   }
+  ],
+  "njgd": [
+   {
+    "id": "igd_exp_slope",
+    "lines": [
+     805,
+     807
+    ],
+    "expr": "Igd ∝ exp(Vgd/(njgd*KboQ*Tdev))；对数斜率 = njgd*KboQ*Tdev*ln10（V/dec）",
+    "mechanism": "栅-漏结理想因子：决定高 Vds 段 Ig 的对数斜率",
+    "affects": [
+     "Ig-Vg 高 Vds 页斜率"
+    ],
+    "couples": [
+     "igddio",
+     "ktgd",
+     "Tdev",
+     "gatemod"
+    ]
+   }
+  ],
+  "ktgs": [
+   {
+    "id": "igs_temperature",
+    "lines": [
+     803,
+     804
+    ],
+    "expr": "t3 = igsdio + (Tdev/Tnom - 1)*ktgs；Igs ∝ abs(t3)",
+    "mechanism": "栅-源结电流的温度斜率（加法项，不是乘法）；只有多温度 Ig 数据才能辨识",
+    "affects": [
+     "Ig 随温度的变化"
+    ],
+    "couples": [
+     "igsdio",
+     "Tdev",
+     "ktgd"
+    ]
+   }
+  ],
+  "ktgd": [
+   {
+    "id": "igd_temperature",
+    "lines": [
+     806,
+     807
+    ],
+    "expr": "t3 = igddio + (Tdev/Tnom - 1)*ktgd；Igd ∝ abs(t3)",
+    "mechanism": "栅-漏结电流的温度斜率（加法项）；多温度 Ig 数据才能辨识",
+    "affects": [
+     "Ig 随温度的变化"
+    ],
+    "couples": [
+     "igddio",
+     "Tdev",
+     "ktgs"
+    ]
+   }
+  ],
+  "rgatemod": [
+   {
+    "id": "gate_resistance",
+    "lines": [
+     576,
+     577,
+     579,
+     1089,
+     1090
+    ],
+    "expr": "Grgeltd = rshg*(xgw + w/3/ngcon)/(ngcon*nf*l)；rgatemod!=0 时该电阻串入栅极",
+    "mechanism": "栅串联电阻：DC/低频几乎无影响；高频使 S11 实部上升、S21/S12 滚降、Ft/Fmax 下降；大栅流段栅结有效电压下降",
+    "affects": [
+     "S11 实部",
+     "S21/S12 高频滚降",
+     "Ft/Fmax",
+     "IG 高栅压段斜率"
+    ],
+    "couples": [
+     "rshg",
+     "xgw",
+     "cgd",
+     "cgso"
+    ]
+   }
+  ],
+  "rshg": [
+   {
+    "id": "gate_sheet_res",
+    "lines": [
+     579,
+     1089,
+     1090
+    ],
+    "expr": "Grgeltd = rshg*(xgw + w/3/ngcon)/(ngcon*nf*l)",
+    "mechanism": "栅薄层电阻（ohm/square），与 xgw/几何共同决定栅电阻",
+    "affects": [
+     "S11 实部",
+     "S21 高频滚降",
+     "Fmax"
+    ],
+    "couples": [
+     "rgatemod",
+     "xgw",
+     "nf",
+     "l"
+    ]
+   }
+  ],
+  "xgw": [
+   {
+    "id": "gate_edge_distance",
+    "lines": [
+     577,
+     1089,
+     1090
+    ],
+    "expr": "Grgeltd = rshg*(xgw + w/3/ngcon)/(ngcon*nf*l)",
+    "mechanism": "栅接触中心到器件边缘的距离（m），与 rshg 共同决定栅电阻",
+    "affects": [
+     "S11 实部",
+     "Fmax"
+    ],
+    "couples": [
+     "rgatemod",
+     "rshg"
+    ]
+   }
+  ]
+ }
+}

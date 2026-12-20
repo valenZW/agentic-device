@@ -1,0 +1,294 @@
+{
+ "_note": "物理上耦合的参数组合，来自 ASM-HEMT 官方手册、专著与答疑。这是「先验」，不是硬契约：verified=false 表示未做本项目的对照实验；组合步失败即放弃。",
+ "_source": "小书 s11（Khandelwal 2022）§11、大书 ch10-12、ASM-HEMT 101.0 手册 §5.1、10-22/10-29 答疑",
+ "combos": [
+  {
+   "params": [
+    "nfactor",
+    "cdscd"
+   ],
+   "reason": "亚阈斜率与 Vd 退化，必须先定斜率再谈退化",
+   "source": "ch12 技巧 3",
+   "family": "dc_iv",
+   "evidence": "prior_doc",
+   "verified": false,
+   "priority": 2
+  },
+  {
+   "params": [
+    "eta0",
+    "vdscale"
+   ],
+   "reason": "DIBL 曲线由幅度和饱和尺度共同决定",
+   "source": "ch12 表 2 step 3",
+   "family": "dc_iv",
+   "evidence": "prior_doc",
+   "verified": false,
+   "priority": 3
+  },
+  {
+   "params": [
+    "u0",
+    "rsc"
+   ],
+   "reason": "线性区斜率 = 迁移率 × 串联电阻，单独调一个会破坏另一个",
+   "source": "ch12 坑 1 / 手册 §5.1 ③ 注",
+   "family": "dc_iv",
+   "evidence": "prior_doc",
+   "verified": false,
+   "priority": 4
+  },
+  {
+   "params": [
+    "u0",
+    "ua"
+   ],
+   "reason": "mu_eff = u0/(1+ua·t0+ub·t0²)：u0 定低场迁移率、ua 定高场压缩；单独调 ua 时斜率会被 u0 补偿",
+   "source": "asmhemt.va PSID mu_eff 方程（:171-173）",
+   "family": "dc_iv",
+   "evidence": "source_code",
+   "verified": false,
+   "priority": 3
+  },
+  {
+   "params": [
+    "u0",
+    "rdc"
+   ],
+   "reason": "同上，漏侧",
+   "source": "ch12 坑 1",
+   "family": "dc_iv",
+   "evidence": "prior_doc",
+   "verified": false,
+   "priority": 4
+  },
+  {
+   "params": [
+    "ns0accs",
+    "ns0accd"
+   ],
+   "reason": "同一提取步骤（线性区 Ron）联合调；源漏两侧独立，不要求数值相等",
+   "source": "小书 s11 §11 步骤 3，p131-132：keep RSC, NS0ACCS,D, MEXPACSS,D to reasonable values",
+   "family": "dc_iv",
+   "evidence": "prior_doc",
+   "verified": false,
+   "priority": 5
+  },
+  {
+   "params": [
+    "vsat",
+    "lambda"
+   ],
+   "reason": "饱和电流与沟长调制共同决定高 Vd 行为",
+   "source": "s11 / ch11",
+   "family": "dc_iv",
+   "evidence": "prior_doc",
+   "verified": false,
+   "priority": 6
+  },
+  {
+   "params": [
+    "mexpaccs",
+    "mexpaccd"
+   ],
+   "reason": "高 Vd 的 Id-Vg 中 GM 下降段，源漏两侧同一步骤拟合；独立取值",
+   "source": "小书 s11 §11 步骤 5，p132：NS0ACCS,D、MEXPACCS,D、U0ACCS,D 同组提取",
+   "family": "dc_iv",
+   "evidence": "prior_doc",
+   "verified": false,
+   "priority": 6
+  },
+  {
+   "params": [
+    "u0accs",
+    "u0accd"
+   ],
+   "reason": "access 区迁移率，高通 Vd 的 GM 下降段同一步骤拟合；独立取值",
+   "source": "小书 s11 §11 步骤 5，p132",
+   "family": "dc_iv",
+   "evidence": "prior_doc",
+   "verified": false,
+   "priority": 6
+  },
+  {
+   "params": [
+    "rth0",
+    "ute"
+   ],
+   "reason": "自热强度 = 热阻 × 迁移率温度系数，比例要匹配",
+   "source": "手册 §5.1 ⑤ 注",
+   "family": "dc_iv",
+   "evidence": "prior_doc",
+   "verified": false,
+   "priority": 7
+  },
+  {
+   "params": [
+    "rtrap1",
+    "ctrap1"
+   ],
+   "reason": "陷阱 RC 网络时间常数 = R × C",
+   "source": "ch10 §3.12",
+   "family": "pulse",
+   "evidence": "prior_doc",
+   "verified": false,
+   "priority": 8
+  },
+  {
+   "params": [
+    "rtrap2",
+    "ctrap2"
+   ],
+   "reason": "同上，第二网络",
+   "source": "ch10 §3.12",
+   "family": "pulse",
+   "evidence": "prior_doc",
+   "verified": false,
+   "priority": 8
+  },
+  {
+   "params": [
+    "cgso",
+    "cgdo"
+   ],
+   "reason": "Cgs/Cgd 寄生电平同组微调（手册：CGSO, CGDO, CGDL, VDSATCV 一组）",
+   "source": "ASM-HEMT 101.0 手册 §5.1 p42；小书 s11 §11 p133",
+   "family": "cv",
+   "evidence": "prior_doc",
+   "verified": false,
+   "priority": 12
+  },
+  {
+   "params": [
+    "cgdl",
+    "vdsatcv"
+   ],
+   "reason": "联合控制 Cgd 随 Vds 下降：vdsatcv 定漏侧饱和拐点、cgdl 给 Vds 斜率",
+   "source": "小书 s11 §11 p133：CGDL controls the decrease in Cgd with Vds；手册 §5.1 p42 同组",
+   "family": "cv",
+   "direction": {
+    "cgdl": 1,
+    "vdsatcv": -1
+   },
+   "evidence": "prior_doc",
+   "verified": false,
+   "priority": 12
+  },
+  {
+   "params": [
+    "cgso",
+    "adosi",
+    "bdosi"
+   ],
+   "family": "cv",
+   "reason": "同组控制 Cgs-Vgs：cgso 定关断平台，adosi/bdosi 定台阶上升速率",
+   "source": "小书 s11 §11 p133 原文：CGSO sets Cgs below cut-off; ADOSI/BDOSI tune the rate of Cgs increase",
+   "evidence": "prior_doc",
+   "verified": false,
+   "direction": {
+    "cgso": 1,
+    "adosi": 1,
+    "bdosi": 1
+   },
+   "priority": 12
+  },
+  {
+   "params": [
+    "cgdo",
+    "cgdl"
+   ],
+   "family": "cv",
+   "reason": "cgdo 抬低 Vds 的 Cgd 峰值，cgdl 压高 Vds 的 Cgd；单参数会互相抵消",
+   "source": "小书 s11 §11 p133（CGDL 控制 Cgd 随 Vds 下降）+ cv_retry5 观察：cgd_ratio 1.05 vs 目标 4.22",
+   "evidence": "prior_observed",
+   "verified": false,
+   "direction": {
+    "cgdo": 1,
+    "cgdl": 1
+   },
+   "priority": 12
+  },
+  {
+   "params": [
+    "cdso",
+    "cj0",
+    "aj",
+    "dj"
+   ],
+   "family": "cv",
+   "reason": "同组拟合 Cds",
+   "source": "小书 s11 §11 p133：For fitting the Cds parameters, CDSO, CJ0, AJ, DJ",
+   "evidence": "prior_doc",
+   "verified": false,
+   "priority": 12
+  },
+  {
+   "params": [
+    "igsdio",
+    "njgs"
+   ],
+   "reason": "同一条 Igs 方程：igsdio 定开启电平、njgs 定指数斜率；单独调一个会被另一个补偿",
+   "source": "asmhemt.va:800-804",
+   "family": "ig",
+   "evidence": "source_code",
+   "verified": false,
+   "priority": 8
+  },
+  {
+   "params": [
+    "igddio",
+    "njgd"
+   ],
+   "reason": "同一条 Igd 方程：igddio 定电平、njgd 定斜率；高 Vds 页主要走这条支路",
+   "source": "asmhemt.va:805-809",
+   "family": "ig",
+   "evidence": "source_code",
+   "verified": false,
+   "priority": 8
+  },
+  {
+   "params": [
+    "ktgs",
+    "ktgd"
+   ],
+   "reason": "栅结温度斜率对（同源温漂），只能由多温度 Ig 数据约束",
+   "source": "asmhemt.va:803-806",
+   "family": "ig",
+   "evidence": "source_code",
+   "verified": false,
+   "priority": 9
+  },
+  {
+   "params": [
+    "rshg",
+    "xgw"
+   ],
+   "family": "s",
+   "reason": "栅电阻由薄层电阻与边缘距离共同决定（asmhemt.va:1089-1090）"
+  }
+ ],
+ "order_hints": {
+  "_note": "官方推荐的参数顺序，只作为 plan 的参考，不强制。",
+  "dc_iv": [
+   "voff",
+   "nfactor",
+   "eta0/vdscale",
+   "u0/ua/ub",
+   "rsc/rdc/ns0accs/ns0accd",
+   "vsat/lambda",
+   "rth0/ute"
+  ],
+  "cv": [
+   "cgso/cgdo",
+   "cgdl/vdsatcv",
+   "cdso",
+   "cj0/aj/dj",
+   "adosi/bdosi"
+  ],
+  "pulse": [
+   "rtrap1/ctrap1",
+   "rtrap2/ctrap2",
+   "vofftr/eta0tr/cdscdtr"
+  ]
+ }
+}
