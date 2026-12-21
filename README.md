@@ -3,7 +3,7 @@
 > English | [中文（简体）](README.zh-CN.md)
 
 > **LLM agent for compact-model parameter extraction**
-> Fully automated semiconductor compact-model extraction: **23.28%** RMS with the default standard card → **1.91%** after extraction.
+> Fully automated semiconductor compact-model extraction: **1.91%** RMS error vs. the original data (ASM initial card: **23.28%** before extraction).
 
 **Repository status: The GaN submodule already includes source code.** `modules/gan/` provides the complete implementation of AgenticDevice-GaN;
 `core/` is a documentation placeholder (its content overlaps with the GaN module and will be consolidated later); `modules/silicon/` is planned;
