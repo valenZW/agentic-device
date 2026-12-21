@@ -17,9 +17,10 @@ demo/
 ## Notes
 
 - The data are **self-consistent synthetic**;
-- The default standard card starts at **35.57%** mixed error; after one full run
-  (project `demo_fine`) it reaches **3.70%**; per-page errors: id_vd 5.77%,
-  vds=1 7.92%, vds=10 3.81%, vds=28 0.38%, vds=40 0.63%, also annotated in the figures.
+- The default standard card starts at **28.92%** mixed error (**23.28%** pure RMS);
+  after one full run (project `demo_fine`) it reaches **3.70%** mixed (**1.91%**
+  pure RMS); per-page errors: id_vd 5.77%, vds=1 7.92%, vds=10 3.81%,
+  vds=28 0.38%, vds=40 0.63%, also annotated in the figures.
 
 ## Reproduce
 

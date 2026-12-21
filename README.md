@@ -3,7 +3,7 @@
 > English | [中文（简体）](README.zh-CN.md)
 
 > **LLM agent for compact-model parameter extraction**
-> Fully automated semiconductor compact-model extraction: **35.57%** with the default standard card → **3.70%** after extraction.
+> Fully automated semiconductor compact-model extraction: **28.92%** with the default standard card → **3.70%** after extraction (pure RMS: 23.28% → 1.91%).
 
 **Repository status: The GaN submodule already includes source code.** `modules/gan/` provides the complete implementation of AgenticDevice-GaN;
 `core/` is a documentation placeholder (its content overlaps with the GaN module and will be consolidated later); `modules/silicon/` is planned;
@@ -111,10 +111,11 @@ python modules/gan/agentic_gan.py --backend meqlab \
 
 This repository **does not include benchmark or exam data**. It provides the
 self-consistent synthetic demo dataset in `demo/data/` and the demo results from
-one full run in `demo/results/`. Errors use the mixed metric `(RMS+MAX)/2`:
+one full run in `demo/results/`. Two error metrics are reported:
 
-- default standard card `tools/vendor/card_asm_default.lib`: **35.57%** initially;
-- **3.70%** after extraction (per-page errors are annotated in the figures).
+- **mixed error** `(RMS+MAX)/2`: **28.92%** with the default standard card, **3.70%** after extraction;
+- **pure RMS** (RMSE/max|y_data|): **23.28%** initially, **1.91%** after extraction;
+- per-page errors are annotated in the figures.
 
 See `docs/DATA-FORMAT.en.md` for the data format.
 
