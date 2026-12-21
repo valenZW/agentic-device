@@ -2,8 +2,8 @@
 
 > [English](README.md) | 中文（简体）
 
-> **LLM-agent  for automated compact model parameter extraction**
-> （紧凑模型 / SPICE 型器件模型的自动提参 Agent）
+> **用于紧凑模型参数提取的 LLM agent**
+> 全自动完成半导体器件的紧凑模型参数提取：默认标准卡初始误差 **35.57%**，提参后 **3.70%**。
 
 **仓库状态：GaN 子模块已含源码。** `modules/gan/` 提供 AgenticDevice-GaN 的完整实现；
 `core/` 为文档占位（其内容与 GaN 模块重叠，后续统一整理）；`modules/silicon/` 规划中；
@@ -103,13 +103,16 @@ python modules/gan/agentic_gan.py --backend meqlab \
 ```
 
 > HSPICE 后端要求用户自行安装 Synopsys HSPICE（`AGENTIC_GAN_HSPICE_HOME` 指向安装目录）
-> 与 `tools/vendor/asmhemt.va`（随包提供）；**HSPICE 后端仅支持 Windows**
-> （驱动 `WIN64/hspice.com`），建议 Python 3.12。
+> 与 `tools/vendor/asmhemt.va`（随包提供）；建议 Python 3.12。
 
 ## 5. 数据与演示
 
 本仓库**不包含基准/赛题数据**；已提供 `demo/data/` 自洽合成演示数据集，以及
-`demo/results/` 中一次完整运行的演示结果（聚合混合误差 **0.0370**；逐页误差见图中标注）。
+`demo/results/` 中一次完整运行的演示结果。误差口径为混合误差 `(RMS+MAX)/2`：
+
+- 默认标准卡 `tools/vendor/card_asm_default.lib` 初始 **35.57%**；
+- 提参后 **3.70%**（逐页误差见 `demo/results/` 图）。
+
 数据格式见 `docs/DATA-FORMAT.md`。
 
 ## 6. 已知限制

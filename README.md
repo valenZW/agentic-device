@@ -2,8 +2,8 @@
 
 > English | [中文（简体）](README.zh-CN.md)
 
-> **LLM-agent for automated compact model parameter extraction**
-> (Agent for automated parameter extraction of compact model / SPICE-type device models)
+> **LLM agent for compact-model parameter extraction**
+> Fully automated semiconductor compact-model extraction: **35.57%** with the default standard card → **3.70%** after extraction.
 
 **Repository status: The GaN submodule already includes source code.** `modules/gan/` provides the complete implementation of AgenticDevice-GaN;
 `core/` is a documentation placeholder (its content overlaps with the GaN module and will be consolidated later); `modules/silicon/` is planned;
@@ -105,15 +105,18 @@ python modules/gan/agentic_gan.py --backend meqlab \
 ```
 
 > The HSPICE backend requires a user-installed Synopsys HSPICE (`AGENTIC_GAN_HSPICE_HOME` points to the installation directory)
-> and `tools/vendor/asmhemt.va` (provided with the package).
-> **Windows only** for the HSPICE backend (it drives `WIN64/hspice.com`); Python 3.12 recommended.
+> and `tools/vendor/asmhemt.va` (provided with the package); Python 3.12 recommended.
 
 ## 5. Data and demo
 
 This repository **does not include benchmark or exam data**. It provides the
 self-consistent synthetic demo dataset in `demo/data/` and the demo results from
-one full run in `demo/results/` (aggregate mixed error **0.0370**; per-page errors
-are annotated in the figures). See `docs/DATA-FORMAT.en.md` for the data format.
+one full run in `demo/results/`. Errors use the mixed metric `(RMS+MAX)/2`:
+
+- default standard card `tools/vendor/card_asm_default.lib`: **35.57%** initially;
+- **3.70%** after extraction (per-page errors are annotated in the figures).
+
+See `docs/DATA-FORMAT.en.md` for the data format.
 
 ## 6. Known limitations
 
