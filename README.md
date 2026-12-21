@@ -108,20 +108,18 @@ python modules/gan/agentic_gan.py --backend meqlab \
 > and `tools/vendor/asmhemt.va` (provided with the package).
 > **Windows only** for the HSPICE backend (it drives `WIN64/hspice.com`); Python 3.12 recommended.
 
-## 5. Data notes
+## 5. Data and demo
 
-This repository **does not include benchmark data**; `demo/data/` provides one
-self-consistent synthetic demo dataset (not measured). See `docs/DATA-FORMAT.en.md`
-for the data format; to reproduce the results in the documentation, please prepare
-your own `.pms` data in the same format.
+This repository **does not include benchmark or exam data**. It provides the
+self-consistent synthetic demo dataset in `demo/data/` and the demo results from
+one full run in `demo/results/` (aggregate mixed error **0.0370**; per-page errors
+are annotated in the figures). See `docs/DATA-FORMAT.en.md` for the data format.
 
 ## 6. Known limitations
 
-- The **IV / CV channels of the HSPICE backend have been aligned and verified against MeQLab view errors**
-  (the truth card matches to six digits; CV card errors match digit by digit); **the S-parameter error convention
-  has been aligned point-by-point on the T1/S2/S3 truth cards** (four components, 0.1–30 GHz, RMS 1e-6~1e-5);
-- The S-parameter / CV channels have so far only been verified in offline experiments and have not yet been used as search targets in a full agent run;
-- Each evaluation point takes about 25 s (two HSPICE calls), so a full parameter extraction round may take several hours depending on the budget;
+- The S-parameter / CV channels were validated in the pre-refactor project
+  (based on MeQLab), but have not yet been used as search targets in a full run
+  in the post-refactor project;
 - HSPICE is commercial software and users must provide their own license; the LLM endpoint and key must be configured by the user.
 
 ## 7. License

@@ -17,7 +17,9 @@ demo/
 ## Notes
 
 - The data are **self-consistent synthetic**;
-- The figures compare the data curves with the model curves from one run snapshot; the error is annotated in each figure.
+- The results come from one full run (project `demo_fine`): aggregate mixed error
+  **0.0370**; per-page errors: id_vd 5.77%, vds=1 7.92%, vds=10 3.81%,
+  vds=28 0.38%, vds=40 0.63%, also annotated in the figures.
 
 ## Reproduce
 

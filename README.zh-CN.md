@@ -106,18 +106,16 @@ python modules/gan/agentic_gan.py --backend meqlab \
 > 与 `tools/vendor/asmhemt.va`（随包提供）；**HSPICE 后端仅支持 Windows**
 > （驱动 `WIN64/hspice.com`），建议 Python 3.12。
 
-## 5. 数据说明
+## 5. 数据与演示
 
-本仓库**不包含基准数据**；`demo/data/` 提供一份自洽合成演示数据。数据格式见 `docs/DATA-FORMAT.md`；
-如需复现文档中的结果，请自备同格式的 `.pms` 数据。
+本仓库**不包含基准/赛题数据**；已提供 `demo/data/` 自洽合成演示数据集，以及
+`demo/results/` 中一次完整运行的演示结果（聚合混合误差 **0.0370**；逐页误差见图中标注）。
+数据格式见 `docs/DATA-FORMAT.md`。
 
 ## 6. 已知限制
 
-- HSPICE 后端的 **IV / CV 通道已与 MeQLab 视图误差对齐验证**
-  （truth 卡六位一致；CV 同卡误差逐位一致）；**S 参数误差口径已在 T1/S2/S3
-  真值卡上逐点对齐**（四分量、0.1–30 GHz，RMS 1e-6~1e-5 量级）；
-- S 参数 / CV 通道目前只在离线实验里验证过，尚未在完整 agent 运行中作为搜索目标使用；
-- 每个评估点约 25 s（两次 HSPICE 调用），完整提参一轮视预算需数小时；
+- S 参数 / CV 通道已在重构前的项目中得到验证（基于 MeQLab），
+  但尚未在重构后的项目中作为完整运行的搜索目标使用；
 - HSPICE 为商业软件，使用者需自备 license；LLM 端点与 key 需自行配置。
 
 ## 7. 许可
